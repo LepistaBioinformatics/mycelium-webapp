@@ -336,26 +336,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/_adm/beginners/users/validate-activation-token": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Check token and activate user
-         * @description This route should be used to check the token and activate the user.
-         */
-        post: operations["check_user_token"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/_adm/gateway-manager/routes": {
         parameters: {
             query?: never;
@@ -506,6 +486,56 @@ export interface paths {
          * @description Upgrade or Downgrade permissions of Guest Role.
          */
         patch: operations["update_guest_role_permissions"];
+        trace?: never;
+    };
+    "/_adm/instance/bootstrap/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Complete the staff bootstrap: verify the emailed code and claim the
+         *     initial Staff account.
+         * @description Public (no auth). Verifies the bootstrap secret and the email ownership
+         *     code (`verify_bootstrap_email_code`), then -- only on success -- calls
+         *     `claim_staff_bootstrap` (CAS-first, design.md D-1). No session is issued:
+         *     the operator logs in normally afterwards (hosted login, where the TOTP
+         *     policy applies).
+         */
+        post: operations["staff_bootstrap_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_adm/instance/bootstrap/request-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request an email ownership code for the staff bootstrap flow.
+         * @description Public (no auth). Validates the bootstrap secret, then emails a 6-digit
+         *     code (`request_bootstrap_email_code`) to be entered on the bootstrap page.
+         *
+         *     Always responds `{ sent: true }`, whether the secret was valid or not,
+         *     so an outside observer can't distinguish "wrong secret" from "email
+         *     dispatched".
+         */
+        post: operations["staff_bootstrap_request_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/_adm/managers/accounts": {
@@ -1710,9 +1740,19 @@ export interface components {
         };
         /** @enum {string} */
         ApiSystemActor: "gatewayManager" | "guestsManager" | "systemManager";
-        CheckTokenBody: {
-            token: string;
+        BootstrapCompleteBody: {
+            secret: string;
             email: string;
+            code: string;
+        };
+        /** @description Empty JSON object: the claim page parses the body on success. */
+        BootstrapCompleteResponse: Record<string, never>;
+        BootstrapRequestCodeBody: {
+            secret: string;
+            email: string;
+        };
+        BootstrapRequestCodeResponse: {
+            sent: boolean;
         };
         /**
          * @description A children record
@@ -5628,57 +5668,6 @@ export interface operations {
             };
         };
     };
-    check_user_token: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CheckTokenBody"];
-            };
-        };
-        responses: {
-            /** @description Activation token is valid. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/plain": boolean;
-                };
-            };
-            /** @description Unauthorized. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HttpJsonResponse"];
-                };
-            };
-            /** @description Forbidden. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HttpJsonResponse"];
-                };
-            };
-            /** @description Unknown internal server error. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HttpJsonResponse"];
-                };
-            };
-        };
-    };
     list_routes_by_service: {
         parameters: {
             query?: {
@@ -6283,6 +6272,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HttpJsonResponse"];
+                };
+            };
+        };
+    };
+    staff_bootstrap_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BootstrapCompleteBody"];
+            };
+        };
+        responses: {
+            /** @description Staff account claimed; no session is issued. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BootstrapCompleteResponse"];
+                };
+            };
+            /** @description Invalid secret, invalid/expired code, or already claimed. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    staff_bootstrap_request_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BootstrapRequestCodeBody"];
+            };
+        };
+        responses: {
+            /** @description Request accepted (regardless of outcome). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BootstrapRequestCodeResponse"];
                 };
             };
         };
