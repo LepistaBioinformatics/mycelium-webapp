@@ -1,9 +1,6 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router";
-import { useForm } from "react-hook-form";
+import { useEffect } from "react";
+import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
-import { useDispatch } from "react-redux";
-import { TextInput } from "@/components/ui/Input";
 import { Link } from "react-router";
 import {
   FaArrowCircleDown,
@@ -15,96 +12,27 @@ import { MdSecurity, MdSpeed, MdExtension, MdErrorOutline } from "react-icons/md
 
 import Typography from "@/components/ui/Typography";
 import AppHeader from "@/components/ui/AppHeader";
-import { buttonStyles } from "@/components/ui/button-styles";
 
-import { requestMagicLink, verifyMagicLink } from "@/services/auth/magic-link";
-import { setNotification } from "@/states/notification.state";
-import { useNativeAuthContext } from "@/contexts/NativeAuthContext";
-import { InvalidCodeError } from "@/types/NativeAuth";
 import useProfile from "@/hooks/use-profile";
 import { useAppConfig } from "@/hooks/use-app-config";
 import useHostedLogin from "@/hooks/use-hosted-login";
 import { withBasePath } from "@/functions/with-base-path";
 import CtaButton from "@/components/ui/CtaButton";
-import { KeyRound, LogIn, Mail } from "lucide-react";
-
-type EmailForm = { email: string };
-type CodeForm = { code: string };
+import { LogIn } from "lucide-react";
 
 export default function HomePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const dispatch = useDispatch();
-  const { setAuth } = useNativeAuthContext();
   const { isAuthenticated, isLoadingUser, logout } = useProfile();
   const { appConfig } = useAppConfig();
-  const { isHostedLogin, isMagicLink, isRedirecting, signIn } =
+  const { isHostedLogin, isUnavailable, isRedirecting, signIn } =
     useHostedLogin();
-
-  const [searchParams, setSearchParams] = useSearchParams();
-  const step = (searchParams.get("step") as "email" | "code") ?? "email";
-  const submittedEmail = searchParams.get("email") ?? "";
-  const [invalidCode, setInvalidCode] = useState(false);
-
-  const emailForm = useForm<EmailForm>();
-  const codeForm = useForm<CodeForm>();
 
   useEffect(() => {
     if (!isLoadingUser && isAuthenticated) {
       navigate("/dashboard");
     }
   }, [isLoadingUser, isAuthenticated, navigate]);
-
-  const onSubmitEmail = async (data: EmailForm) => {
-    try {
-      await requestMagicLink(data.email);
-      setSearchParams({ step: "code", email: data.email });
-    } catch (err) {
-      dispatch(
-        setNotification({
-          notification:
-            err instanceof Error
-              ? err.message
-              : t("screens.LoginPage.emailStep.error"),
-          type: "error",
-        })
-      );
-    }
-  };
-
-  const onSubmitCode = async (data: CodeForm) => {
-    setInvalidCode(false);
-    try {
-      const res = await verifyMagicLink(submittedEmail, data.code);
-      setAuth(res.token, {
-        id: res.id ?? undefined,
-        email: res.email,
-        firstName: res.firstName ?? undefined,
-        lastName: res.lastName ?? undefined,
-      });
-      navigate("/dashboard");
-    } catch (err) {
-      if (err instanceof InvalidCodeError) {
-        setInvalidCode(true);
-      } else {
-        dispatch(
-          setNotification({
-            notification:
-              err instanceof Error
-                ? err.message
-                : t("screens.LoginPage.codeStep.error"),
-            type: "error",
-          })
-        );
-      }
-    }
-  };
-
-  const handleBack = () => {
-    setSearchParams({});
-    setInvalidCode(false);
-    codeForm.reset();
-  };
 
   const tHome = "screens.HomePage";
 
@@ -136,104 +64,25 @@ export default function HomePage() {
             </Typography>
           </div>
 
-          {/* Forms (magic link) sit in a card; the hosted sign-in is a single
-              link, so it stands on the page without one. */}
-          <div
-            className={
-              isHostedLogin
-                ? "flex flex-col items-center"
-                : "flex flex-col gap-5 rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-raised"
-            }
-          >
-          {isHostedLogin && (
-            <CtaButton
-              variant="link"
-              icon={LogIn}
-              onClick={signIn}
-              loading={isRedirecting}
-            >
-              {isRedirecting
-                ? t("screens.HostedLogin.redirecting")
-                : t("screens.HostedLogin.signIn")}
-            </CtaButton>
-          )}
-
-          {isMagicLink && step === "email" && (
-            <form
-              onSubmit={emailForm.handleSubmit(onSubmitEmail)}
-              className="flex flex-col gap-6"
-            >
-              <TextInput
-                id="email"
-                type="email"
-                autoComplete="email"
-                autoFocus
-                placeholder="you@example.com"
-                prominent
-                {...emailForm.register("email", { required: true })}
-              />
+          <div className="flex flex-col items-center">
+            {isHostedLogin && (
               <CtaButton
-                type="submit"
-                icon={Mail}
-                loading={emailForm.formState.isSubmitting}
+                variant="link"
+                icon={LogIn}
+                onClick={signIn}
+                loading={isRedirecting}
               >
-                {emailForm.formState.isSubmitting
-                  ? t(`${tHome}.auth.sending`)
-                  : t("screens.LoginPage.emailStep.submit")}
+                {isRedirecting
+                  ? t("screens.HostedLogin.redirecting")
+                  : t("screens.HostedLogin.signIn")}
               </CtaButton>
-            </form>
-          )}
+            )}
 
-          {isMagicLink && step === "code" && (
-            <form
-              onSubmit={codeForm.handleSubmit(onSubmitCode)}
-              className="flex flex-col gap-6"
-            >
-              <p className="text-sm text-center text-muted-foreground">
-                {t("screens.LoginPage.codeStep.instruction")}{" "}
-                <span className="text-primary dark:text-brand-300 font-medium">
-                  {submittedEmail}
-                </span>
-              </p>
-              <TextInput
-                id="code"
-                type="text"
-                inputMode="numeric"
-                maxLength={6}
-                pattern="[0-9]{6}"
-                autoComplete="one-time-code"
-                autoFocus
-                placeholder="000000"
-                prominent
-                className="[&_input]:text-2xl [&_input]:tracking-[0.5em] [&_input]:text-center [&_input]:font-mono"
-                {...codeForm.register("code", {
-                  required: true,
-                  pattern: /^[0-9]{6}$/,
-                })}
-              />
-              {invalidCode && (
-                <p className="text-sm text-red-500 dark:text-red-400 text-center">
-                  {t("screens.LoginPage.codeStep.invalidCode")}
-                </p>
-              )}
-              <CtaButton
-                type="submit"
-                icon={KeyRound}
-                loading={codeForm.formState.isSubmitting}
-              >
-                {codeForm.formState.isSubmitting
-                  ? t(`${tHome}.auth.verifying`)
-                  : t("screens.LoginPage.codeStep.submit")}
-              </CtaButton>
-              <button
-                type="button"
-                onClick={handleBack}
-                className={buttonStyles({ intent: "link", size: "sm", fullWidth: true })}
-              >
-                {t("screens.LoginPage.codeStep.back")}
-              </button>
-            </form>
-          )}
+            {isUnavailable && (
+              <Typography as="p" decoration="smooth" center>
+                {t("screens.HostedLogin.unavailable")}
+              </Typography>
+            )}
           </div>
         </div>
       </section>

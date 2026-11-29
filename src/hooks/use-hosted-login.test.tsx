@@ -33,7 +33,7 @@ describe("useHostedLogin", () => {
     const res = await renderWith({ appConfig: undefined, appConfigError: undefined });
 
     expect(res.isHostedLogin).toBe(false);
-    expect(res.isMagicLink).toBe(false);
+    expect(res.isUnavailable).toBe(false);
   });
 
   it("uses the build-time client id without waiting for /app-config", async () => {
@@ -43,7 +43,7 @@ describe("useHostedLogin", () => {
     );
 
     expect(res.isHostedLogin).toBe(true);
-    expect(res.isMagicLink).toBe(false);
+    expect(res.isUnavailable).toBe(false);
   });
 
   it("enables hosted login from /app-config", async () => {
@@ -53,23 +53,23 @@ describe("useHostedLogin", () => {
     });
 
     expect(res.isHostedLogin).toBe(true);
-    expect(res.isMagicLink).toBe(false);
+    expect(res.isUnavailable).toBe(false);
   });
 
-  it("falls back to the magic-link form when /app-config has no client id", async () => {
+  it("reports sign-in unavailable when /app-config has no client id", async () => {
     const res = await renderWith({ appConfig: config, appConfigError: undefined });
 
     expect(res.isHostedLogin).toBe(false);
-    expect(res.isMagicLink).toBe(true);
+    expect(res.isUnavailable).toBe(true);
   });
 
-  it("falls back to the magic-link form when /app-config fails", async () => {
+  it("reports sign-in unavailable when /app-config fails", async () => {
     const res = await renderWith({
       appConfig: undefined,
       appConfigError: new Error("boom"),
     });
 
     expect(res.isHostedLogin).toBe(false);
-    expect(res.isMagicLink).toBe(true);
+    expect(res.isUnavailable).toBe(true);
   });
 });
