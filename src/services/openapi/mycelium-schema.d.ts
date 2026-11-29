@@ -243,73 +243,12 @@ export interface paths {
         put?: never;
         /**
          * Register user
-         * @description This route should be used to register a new user. If the Bearer token is
-         *     included in the request, the user will be registered with the provider
-         *     informed in the token. Otherwise, the password is required.
+         * @description This route should be used to register a new user with an external
+         *     identity provider. The Bearer token is required: the user will be
+         *     registered with the provider informed in the token. Local users are
+         *     created by the hosted login.
          */
         post: operations["create_default_user"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_adm/beginners/users/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Login with email and password
-         * @description This route should be used to login with email and password. If the user has
-         *     enabled the TOTP app, the user will be redirected to the TOTP activation
-         *     route.
-         */
-        post: operations["login_with_email_and_password"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_adm/beginners/users/reset-password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Check token and reset password
-         * @description This route should be used to check the token and reset the password.
-         */
-        post: operations["check_token_and_reset_password"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_adm/beginners/users/start-password-reset": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Start password redefinition
-         * @description This route should be used to start the password redefinition process.
-         */
-        post: operations["start_password_redefinition"];
         delete?: never;
         options?: never;
         head?: never;
@@ -330,27 +269,6 @@ export interface paths {
         get: operations["check_email_registration_status"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_adm/beginners/users/totp/check-token": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Check TOTP token
-         * @description This route should be used to check the TOTP token when tht totp app is
-         *     enabled.
-         */
-        post: operations["totp_check_token"];
         delete?: never;
         options?: never;
         head?: never;
@@ -389,7 +307,7 @@ export interface paths {
         /**
          * Enable TOTP
          * @description This route should be used to enable the TOTP app. Before enabling the TOTP
-         *     the user must be authenticated using the `/login/` route.
+         *     the user must be authenticated.
          */
         post: operations["totp_start_activation"];
         delete?: never;
@@ -768,6 +686,28 @@ export interface paths {
          * @description Increase permissions of the refereed account.
          */
         patch: operations["upgrade_account_privileges"];
+        trace?: never;
+    };
+    "/_adm/staffs/users/reset-totp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset a user's TOTP
+         * @description Disable the TOTP of another user so they enroll again on their next
+         *     login. Audited and notified to the user by email. Staff cannot reset
+         *     their own TOTP.
+         */
+        post: operations["reset_user_totp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/_adm/subscriptions-manager/accounts": {
@@ -1774,10 +1714,6 @@ export interface components {
             token: string;
             email: string;
         };
-        CheckUserCredentialsBody: {
-            email: string;
-            password: string;
-        };
         /**
          * @description A children record
          *
@@ -2150,7 +2086,6 @@ export interface components {
             email: string;
             firstName?: string | null;
             lastName?: string | null;
-            password?: string | null;
         };
         CreateErrorCodeBody: {
             prefix: string;
@@ -2785,11 +2720,6 @@ export interface components {
              */
             totp: components["schemas"]["Totp"];
         };
-        MyceliumLoginResponse: components["schemas"]["User"] & {
-            token: string;
-            duration: string;
-            totpRequired: boolean;
-        };
         /** @description What the caller can issue notification connection strings for */
         NotificationIssuanceOptions: {
             /**
@@ -3273,7 +3203,6 @@ export interface components {
         } | {
             id: string;
         };
-        PasswordHash: Record<string, never>;
         /** @enum {string} */
         Permission: "read" | "write";
         PermissionedRole: {
@@ -3410,9 +3339,7 @@ export interface components {
         Protocol: "http" | "https" | "grpc";
         Provider: {
             external: string;
-        } | {
-            internal: components["schemas"]["PasswordHash"];
-        };
+        } | "internal";
         PublicConnectionStringInfo: {
             /**
              * Format: int32
@@ -3451,10 +3378,9 @@ export interface components {
          * @enum {string}
          */
         RecipientPolicy: "owner" | "tenantMembers" | "domains" | "any";
-        ResetPasswordBody: {
-            token: string;
+        ResetUserTotpBody: {
+            /** @description Email of the user whose TOTP is reset */
             email: string;
-            newPassword: string;
         };
         /** @enum {string} */
         ResourceAuditEventKind: "created" | "updated" | "deleted";
@@ -3975,9 +3901,6 @@ export interface components {
              */
             description?: string | null;
         };
-        StartPasswordResetBody: {
-            email: string;
-        };
         SummarizeWebHookExecutionsParams: {
             /**
              * Format: date-time
@@ -4208,7 +4131,16 @@ export interface components {
                 verified: boolean;
                 issuer: string;
                 secret?: string | null;
+                /**
+                 * Format: int64
+                 * @description Time step of the last accepted code; codes of this step or older
+                 *     are refused (replay protection).
+                 */
+                lastVerifiedStep?: number | null;
             };
+        };
+        TotpActivationFinishedResponse: {
+            finished: boolean;
         };
         TotpActivationStartedResponse: {
             totpUrl?: string | null;
@@ -4508,19 +4440,6 @@ export interface components {
                      *     A list of tools that are discoverable by the service.
                      */
                     tools: components["schemas"]["Tool"][];
-                };
-            };
-        };
-        /** @description Login succeeded */
-        MyceliumLoginResponse: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/json": components["schemas"]["User"] & {
-                    token: string;
-                    duration: string;
-                    totpRequired: boolean;
                 };
             };
         };
@@ -5489,9 +5408,9 @@ export interface operations {
     create_default_user: {
         parameters: {
             query?: never;
-            header?: {
-                /** @description An optional Bearer token. When included, the user will be registered with the provider informed in the token. */
-                Authorization?: string | null;
+            header: {
+                /** @description A Bearer token issued by an external identity provider. The user will be registered with the provider informed in the token. */
+                Authorization: string;
             };
             path?: never;
             cookie?: never;
@@ -5509,159 +5428,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["User"];
-                };
-            };
-            /** @description Unauthorized. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HttpJsonResponse"];
-                };
-            };
-            /** @description Forbidden. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HttpJsonResponse"];
-                };
-            };
-            /** @description Unknown internal server error. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HttpJsonResponse"];
-                };
-            };
-        };
-    };
-    login_with_email_and_password: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CheckUserCredentialsBody"];
-            };
-        };
-        responses: {
-            /** @description Credentials are valid. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MyceliumLoginResponse"];
-                };
-            };
-            /** @description Unauthorized. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HttpJsonResponse"];
-                };
-            };
-            /** @description Forbidden. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HttpJsonResponse"];
-                };
-            };
-            /** @description Unknown internal server error. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HttpJsonResponse"];
-                };
-            };
-        };
-    };
-    check_token_and_reset_password: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ResetPasswordBody"];
-            };
-        };
-        responses: {
-            /** @description Password change requested. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/plain": boolean;
-                };
-            };
-            /** @description Unauthorized. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HttpJsonResponse"];
-                };
-            };
-            /** @description Forbidden. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HttpJsonResponse"];
-                };
-            };
-            /** @description Unknown internal server error. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HttpJsonResponse"];
-                };
-            };
-        };
-    };
-    start_password_redefinition: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StartPasswordResetBody"];
-            };
-        };
-        responses: {
-            /** @description Password change requested. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/plain": boolean;
                 };
             };
             /** @description Unauthorized. */
@@ -5713,57 +5479,6 @@ export interface operations {
             };
         };
     };
-    totp_check_token: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TotpUpdatingValidationBody"];
-            };
-        };
-        responses: {
-            /** @description Credentials are valid. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MyceliumLoginResponse"];
-                };
-            };
-            /** @description Unauthorized. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HttpJsonResponse"];
-                };
-            };
-            /** @description Forbidden. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HttpJsonResponse"];
-                };
-            };
-            /** @description Unknown internal server error. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HttpJsonResponse"];
-                };
-            };
-        };
-    };
     totp_disable: {
         parameters: {
             query?: never;
@@ -5777,14 +5492,12 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Credentials are valid. */
-            200: {
+            /** @description Totp disabled. */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["MyceliumLoginResponse"];
-                };
+                content?: never;
             };
             /** @description Unauthorized. */
             401: {
@@ -5877,13 +5590,13 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Credentials are valid. */
+            /** @description Totp Activation Finished. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MyceliumLoginResponse"];
+                    "application/json": components["schemas"]["TotpActivationFinishedResponse"];
                 };
             };
             /** @description Unauthorized. */
@@ -7144,6 +6857,64 @@ export interface operations {
                 };
             };
             /** @description Forbidden. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HttpJsonResponse"];
+                };
+            };
+            /** @description Unknown internal server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HttpJsonResponse"];
+                };
+            };
+        };
+    };
+    reset_user_totp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetUserTotpBody"];
+            };
+        };
+        responses: {
+            /** @description TOTP reset. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid email, unknown user (MYC00009) or own TOTP (MYC00018). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HttpJsonResponse"];
+                };
+            };
+            /** @description Unauthorized. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HttpJsonResponse"];
+                };
+            };
+            /** @description Forbidden: caller is not staff (MYC00019). */
             403: {
                 headers: {
                     [name: string]: unknown;
