@@ -1,3 +1,21 @@
+# [2.0.0](https://github.com/LepistaBioinformatics/mycelium-webapp/compare/v1.2.0...v2.0.0) (2026-11-30)
+
+
+* feat(auth)!: hosted login is the only login flow ([a6f2c0a](https://github.com/LepistaBioinformatics/mycelium-webapp/commit/a6f2c0a66fc313b2108aafd175d1185f75b8281a))
+
+
+### Features
+
+* **profile:** show recent login activity ([da26685](https://github.com/LepistaBioinformatics/mycelium-webapp/commit/da2668508a91875a8af8752708997c9c4ca58911))
+
+
+### BREAKING CHANGES
+
+* the magic-link login form is gone; the webapp requires
+a hosted login client id (build-time or /app-config) to sign in.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
 # [1.2.0](https://github.com/LepistaBioinformatics/mycelium-webapp/compare/v1.1.2...v1.2.0) (2026-11-26)
 
 
