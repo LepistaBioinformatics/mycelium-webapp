@@ -73,6 +73,29 @@
           "save": "Guardar",
           "saving": "Guardando...",
           "error": "Algunos campos no se pudieron guardar"
+        },
+        "RecentActivitySection": {
+          "tabName": "Actividad reciente",
+          "title": "Actividad reciente",
+          "description": "Tus inicios de sesión más recientes. Si no reconoces alguno, contacta con soporte.",
+          "empty": "Aún no hay inicios de sesión registrados",
+          "loadError": "No se pudo cargar tu actividad reciente.",
+          "newDevice": "Nuevo dispositivo",
+          "device": "{{browser}} en {{os}}",
+          "other": "Otro",
+          "unknown": "Desconocido",
+          "columns": {
+            "date": "Fecha",
+            "device": "Dispositivo",
+            "ip": "Dirección IP",
+            "location": "Ubicación",
+            "channel": "Canal"
+          },
+          "channel": {
+            "hostedLogin": "Inicio de sesión por correo",
+            "telegram": "Telegram",
+            "federationLink": "Instancia federada"
+          }
         }
       },
       "AdvancedOptionsModal": {

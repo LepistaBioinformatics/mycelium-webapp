@@ -255,6 +255,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/_adm/beginners/users/login-activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List My Login Activity
+         * @description Lists the login events of the authenticated user, newest first. Always the
+         *     caller's own events.
+         */
+        get: operations["list_own_login_events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/_adm/beginners/users/status": {
         parameters: {
             query?: never;
@@ -502,7 +523,7 @@ export interface paths {
          *     initial Staff account.
          * @description Public (no auth). Verifies the bootstrap secret and the email ownership
          *     code (`verify_bootstrap_email_code`), then -- only on success -- calls
-         *     `claim_staff_bootstrap` (CAS-first, design.md D-1). No session is issued:
+         *     `claim_staff_bootstrap` (compare-and-set: only the first claim wins). No session is issued:
          *     the operator logs in normally afterwards (hosted login, where the TOTP
          *     policy applies).
          */
@@ -1755,6 +1776,11 @@ export interface components {
             sent: boolean;
         };
         /**
+         * @description Browser family read from a `User-Agent`, stable across browser updates
+         * @enum {string}
+         */
+        BrowserFamily: "edge" | "opera" | "samsung-internet" | "firefox" | "chrome" | "safari" | "other" | "unknown";
+        /**
          * @description A children record
          *
          *     This enumerator allow represents the children elements using their primary
@@ -2752,6 +2778,35 @@ export interface components {
         };
         /** @enum {string} */
         Location: "query" | "path" | "header" | "cookie";
+        /**
+         * @description One login as shown to its own user
+         *
+         *     The device cookie digest, the raw `User-Agent` and the alert flag stay
+         *     server side.
+         */
+        LoginActivityEntry: {
+            /** Format: date-time */
+            createdAt: string;
+            channel: components["schemas"]["LoginChannel"];
+            browser: components["schemas"]["BrowserFamily"];
+            os: components["schemas"]["OsFamily"];
+            ip?: string | null;
+            location?: components["schemas"]["LoginLocation"] | null;
+            /** @description The device was not known for the user at login time */
+            isNewDevice: boolean;
+        };
+        /**
+         * @description The gateway flow through which a login succeeded
+         * @enum {string}
+         */
+        LoginChannel: "hostedLogin" | "federationLink" | "telegram";
+        /** @description Where a login came from, as resolved by the optional GeoIP database */
+        LoginLocation: {
+            /** @description ISO 3166-1 alpha-2 country code (e.g. `BR`) */
+            countryCode: string;
+            /** @description City name, when the database provides one */
+            city?: string | null;
+        };
         MultiFactorAuthentication: {
             /**
              * @description The TOTP
@@ -2792,6 +2847,11 @@ export interface components {
             deprecated?: boolean | null;
             security?: unknown;
         };
+        /**
+         * @description Operating system family read from a `User-Agent`
+         * @enum {string}
+         */
+        OsFamily: "windows" | "macos" | "ios" | "android" | "linux" | "chromeos" | "other" | "unknown";
         Owner: {
             /** Format: uuid */
             id: string;
@@ -2964,6 +3024,33 @@ export interface components {
                  *     the account.
                  */
                 wasVerified: boolean;
+            }[];
+        };
+        /**
+         * @description A default pagination response
+         *
+         *     A paginated record include the total number of records found into a query
+         *     plus page size which records will be retrieved, the number of records to be
+         *     ignored (such value should be discovered after the first query), and the
+         *     records itself.
+         */
+        PaginatedRecord_LoginActivityEntry: {
+            /** Format: int64 */
+            count: number;
+            /** Format: int64 */
+            skip?: number | null;
+            /** Format: int64 */
+            size?: number | null;
+            records: {
+                /** Format: date-time */
+                createdAt: string;
+                channel: components["schemas"]["LoginChannel"];
+                browser: components["schemas"]["BrowserFamily"];
+                os: components["schemas"]["OsFamily"];
+                ip?: string | null;
+                location?: components["schemas"]["LoginLocation"] | null;
+                /** @description The device was not known for the user at login time */
+                isNewDevice: boolean;
             }[];
         };
         Parameter: {
@@ -5469,6 +5556,65 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["User"];
                 };
+            };
+            /** @description Unauthorized. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HttpJsonResponse"];
+                };
+            };
+            /** @description Forbidden. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HttpJsonResponse"];
+                };
+            };
+            /** @description Unknown internal server error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HttpJsonResponse"];
+                };
+            };
+        };
+    };
+    list_own_login_events: {
+        parameters: {
+            query?: {
+                /** @description Page number, starting at 1 (default 1) */
+                page?: number | null;
+                /** @description Events per page (default 10, at most 100) */
+                pageSize?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Login events listed. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedRecord_LoginActivityEntry"];
+                };
+            };
+            /** @description No login event on this page. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unauthorized. */
             401: {
