@@ -9,6 +9,7 @@ export enum ActiveTab {
   ListConnectionStrings = "listConnectionStrings",
   TelegramIdentity = "telegramIdentity",
   ContactInfo = "contactInfo",
+  RecentActivity = "recentActivity",
 }
 
 // Tabs that were merged into another one; old links keep working.

@@ -17,6 +17,7 @@ import ListConnectionStringsSection from "./ListConnectionStringsSection";
 import IdentitySection from "./IdentitySection";
 import ContactInfoSection from "./ContactInfoSection";
 import PendingInvitationsSection from "./PendingInvitationsSection";
+import RecentActivitySection from "./RecentActivitySection";
 import { MdOutlineMarkEmailUnread } from "react-icons/md";
 import { GiWizardStaff } from "react-icons/gi";
 import { GrUserAdmin } from "react-icons/gr";
@@ -30,6 +31,7 @@ import { IoOptions } from "react-icons/io5";
 import { MdOutlineLinkOff } from "react-icons/md";
 import { MdContactPhone } from "react-icons/md";
 import { MdOutlineDashboard } from "react-icons/md";
+import { MdHistory } from "react-icons/md";
 import { useSearchParams } from "react-router";
 import useSWR from "swr";
 import { accountsGet } from "@/services/rpc/beginners";
@@ -81,6 +83,11 @@ const NAV_ITEMS: NavItem[] = [
     tab: ActiveTab.ContactInfo,
     labelKey: "screens.Dashboard.Profile.ContactInfoSection.tabName",
     icon: <MdContactPhone size={16} />,
+  },
+  {
+    tab: ActiveTab.RecentActivity,
+    labelKey: "screens.Dashboard.Profile.RecentActivitySection.tabName",
+    icon: <MdHistory size={16} />,
   },
 ];
 
@@ -278,6 +285,9 @@ export default function Profile() {
 
               {activeTab === ActiveTab.ContactInfo && <ContactInfoSection />}
 
+              {activeTab === ActiveTab.RecentActivity && (
+                <RecentActivitySection />
+              )}
             </div>
           </div>
         </PageBody.Content>

@@ -1,5 +1,6 @@
 import { components } from "@/services/openapi/mycelium-schema";
 import { TenantStatus } from "@/types/TenantStatus";
+import PaginatedRecords from "@/types/PaginatedRecords";
 import { rpcCall } from "./client";
 
 type Account = components["schemas"]["Account"];
@@ -255,4 +256,28 @@ export function guestsAcceptInvitation(
     params,
     getToken
   );
+}
+
+// ---------------------------------------------------------------------------
+// Login activity — own recent logins
+// ---------------------------------------------------------------------------
+
+type LoginActivityEntry = components["schemas"]["LoginActivityEntry"];
+
+export interface LoginActivityListParams {
+  /** 1-based (default 1) */
+  page?: number;
+  /** Default 10, at most 100 */
+  pageSize?: number;
+}
+
+/** Resolves `null` when the page is empty */
+export function loginActivityList(
+  params: LoginActivityListParams,
+  getToken: () => Promise<string>
+): Promise<PaginatedRecords<LoginActivityEntry> | null> {
+  return rpcCall<
+    LoginActivityListParams,
+    PaginatedRecords<LoginActivityEntry> | null
+  >("beginners.loginActivity.list", params, getToken);
 }

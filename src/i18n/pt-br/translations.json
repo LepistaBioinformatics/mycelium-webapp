@@ -73,6 +73,29 @@
           "save": "Salvar",
           "saving": "Salvando...",
           "error": "Alguns campos falharam ao salvar"
+        },
+        "RecentActivitySection": {
+          "tabName": "Atividade recente",
+          "title": "Atividade recente",
+          "description": "Seus logins mais recentes. Se não reconhecer algum, contate o suporte.",
+          "empty": "Nenhum login registrado ainda",
+          "loadError": "Não foi possível carregar sua atividade recente.",
+          "newDevice": "Novo dispositivo",
+          "device": "{{browser}} em {{os}}",
+          "other": "Outro",
+          "unknown": "Desconhecido",
+          "columns": {
+            "date": "Data",
+            "device": "Dispositivo",
+            "ip": "Endereço IP",
+            "location": "Localização",
+            "channel": "Canal"
+          },
+          "channel": {
+            "hostedLogin": "Login por e-mail",
+            "telegram": "Telegram",
+            "federationLink": "Instância federada"
+          }
         }
       },
       "AdvancedOptionsModal": {

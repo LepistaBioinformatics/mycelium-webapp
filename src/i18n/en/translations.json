@@ -73,6 +73,29 @@
           "save": "Save",
           "saving": "Saving...",
           "error": "Some fields failed to save"
+        },
+        "RecentActivitySection": {
+          "tabName": "Recent activity",
+          "title": "Recent activity",
+          "description": "Your most recent logins. If you do not recognize one, contact support.",
+          "empty": "No logins recorded yet",
+          "loadError": "Could not load your recent activity.",
+          "newDevice": "New device",
+          "device": "{{browser}} on {{os}}",
+          "other": "Other",
+          "unknown": "Unknown",
+          "columns": {
+            "date": "Date",
+            "device": "Device",
+            "ip": "IP address",
+            "location": "Location",
+            "channel": "Channel"
+          },
+          "channel": {
+            "hostedLogin": "Email sign-in",
+            "telegram": "Telegram",
+            "federationLink": "Federated instance"
+          }
         }
       },
       "AdvancedOptionsModal": {
