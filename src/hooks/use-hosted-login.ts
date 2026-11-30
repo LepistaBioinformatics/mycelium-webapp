@@ -40,8 +40,8 @@ export default function useHostedLogin() {
 
   return {
     isHostedLogin,
-    /** The built-in magic-link form; false until the client id is resolved. */
-    isMagicLink: isResolved && !isHostedLogin,
+    /** No client id is configured; false until the client id is resolved. */
+    isUnavailable: isResolved && !isHostedLogin,
     isRedirecting,
     signIn,
   };

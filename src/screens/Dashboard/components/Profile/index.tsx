@@ -17,6 +17,7 @@ import ListConnectionStringsSection from "./ListConnectionStringsSection";
 import IdentitySection from "./IdentitySection";
 import ContactInfoSection from "./ContactInfoSection";
 import PendingInvitationsSection from "./PendingInvitationsSection";
+import RecentActivitySection from "./RecentActivitySection";
 import { MdOutlineMarkEmailUnread } from "react-icons/md";
 import { GiWizardStaff } from "react-icons/gi";
 import { GrUserAdmin } from "react-icons/gr";
@@ -30,6 +31,7 @@ import { IoOptions } from "react-icons/io5";
 import { MdOutlineLinkOff } from "react-icons/md";
 import { MdContactPhone } from "react-icons/md";
 import { MdOutlineDashboard } from "react-icons/md";
+import { MdHistory } from "react-icons/md";
 import { useSearchParams } from "react-router";
 import useSWR from "swr";
 import { accountsGet } from "@/services/rpc/beginners";
@@ -82,6 +84,11 @@ const NAV_ITEMS: NavItem[] = [
     labelKey: "screens.Dashboard.Profile.ContactInfoSection.tabName",
     icon: <MdContactPhone size={16} />,
   },
+  {
+    tab: ActiveTab.RecentActivity,
+    labelKey: "screens.Dashboard.Profile.RecentActivitySection.tabName",
+    icon: <MdHistory size={16} />,
+  },
 ];
 
 export default function Profile() {
@@ -120,9 +127,9 @@ export default function Profile() {
       : "";
     if (account?.name && account.name !== email) return account.name;
 
-    // Users who signed up by email code or magic link have empty names, so
-    // `||` (not `??`) skips them; without any name, show the email's local
-    // part rather than an empty header.
+    // Users who signed up by email code have empty names, so `||` (not `??`)
+    // skips them; without any name, show the email's local part rather than
+    // an empty header.
     const firstName = principalOwner?.firstName || user?.firstName || "";
     const lastName = principalOwner?.lastName || user?.lastName || "";
     const fullName = `${firstName} ${lastName}`.trim();
@@ -278,6 +285,9 @@ export default function Profile() {
 
               {activeTab === ActiveTab.ContactInfo && <ContactInfoSection />}
 
+              {activeTab === ActiveTab.RecentActivity && (
+                <RecentActivitySection />
+              )}
             </div>
           </div>
         </PageBody.Content>

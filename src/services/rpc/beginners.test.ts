@@ -1,5 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { profileGet, tenantsGetPublicInfo, tokensCreate } from "./beginners";
+import {
+  loginActivityList,
+  profileGet,
+  tenantsGetPublicInfo,
+  tokensCreate,
+} from "./beginners";
 
 const getToken = vi.fn().mockResolvedValue("test-token");
 
@@ -80,5 +85,28 @@ describe("tokensCreate", () => {
     const body = JSON.parse(init.body as string);
     expect(body.method).toBe("beginners.tokens.create");
     expect(body.params).toMatchObject({ name: "my-token", expiration: 3600 });
+  });
+});
+
+describe("loginActivityList", () => {
+  it("calls beginners.loginActivity.list with page and pageSize", async () => {
+    const page = { count: 1, skip: 0, size: 10, records: [] };
+
+    vi.mocked(fetch).mockResolvedValueOnce(rpcOk(page));
+
+    const result = await loginActivityList({ page: 2, pageSize: 10 }, getToken);
+
+    expect(result).toEqual(page);
+
+    const [, init] = vi.mocked(fetch).mock.calls[0] as [string, RequestInit];
+    const body = JSON.parse(init.body as string);
+    expect(body.method).toBe("beginners.loginActivity.list");
+    expect(body.params).toEqual({ page: 2, pageSize: 10 });
+  });
+
+  it("returns null for an empty page", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(rpcOk(null));
+
+    expect(await loginActivityList({}, getToken)).toBeNull();
   });
 });

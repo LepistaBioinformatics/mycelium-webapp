@@ -10,7 +10,7 @@
         "title": "¿Por qué Mycelium?",
         "security": {
           "title": "Seguridad primero",
-          "description": "Autenticación JWT, inicio de sesión con magic-link y permisos granulares por función listos para usar."
+          "description": "Autenticación JWT, inicio de sesión alojado con código por correo y permisos granulares por función listos para usar."
         },
         "performance": {
           "title": "Alto rendimiento",
@@ -23,11 +23,6 @@
       },
       "footer": {
         "links": "Encuéntranos"
-      },
-      "auth": {
-        "emailHint": "Ingresa tu correo para recibir un código de acceso único.",
-        "sending": "Enviando...",
-        "verifying": "Verificando..."
       }
     },
     "Dashboard": {
@@ -78,6 +73,29 @@
           "save": "Guardar",
           "saving": "Guardando...",
           "error": "Algunos campos no se pudieron guardar"
+        },
+        "RecentActivitySection": {
+          "tabName": "Actividad reciente",
+          "title": "Actividad reciente",
+          "description": "Tus inicios de sesión más recientes. Si no reconoces alguno, contacta con soporte.",
+          "empty": "Aún no hay inicios de sesión registrados",
+          "loadError": "No se pudo cargar tu actividad reciente.",
+          "newDevice": "Nuevo dispositivo",
+          "device": "{{browser}} en {{os}}",
+          "other": "Otro",
+          "unknown": "Desconocido",
+          "columns": {
+            "date": "Fecha",
+            "device": "Dispositivo",
+            "ip": "Dirección IP",
+            "location": "Ubicación",
+            "channel": "Canal"
+          },
+          "channel": {
+            "hostedLogin": "Inicio de sesión por correo",
+            "telegram": "Telegram",
+            "federationLink": "Instancia federada"
+          }
         }
       },
       "AdvancedOptionsModal": {
@@ -1360,24 +1378,13 @@
       }
     },
     "LoginPage": {
-      "emailStep": {
-        "title": "Accede a tu cuenta",
-        "label": "Correo electrónico",
-        "submit": "Enviar código"
-      },
-      "codeStep": {
-        "title": "Ingresa tu código",
-        "instruction": "Enviamos un código de 6 dígitos a tu correo electrónico.",
-        "label": "Código de verificación",
-        "submit": "Verificar",
-        "invalidCode": "Código inválido o expirado",
-        "back": "Atrás"
-      }
+      "title": "Accede a tu cuenta"
     },
     "HostedLogin": {
       "signIn": "Acceder al portal",
       "redirecting": "Redirigiendo al inicio de sesión…",
       "startError": "No se pudo iniciar el inicio de sesión. Inténtalo de nuevo.",
+      "unavailable": "El inicio de sesión no está configurado para este portal. Contacta a tu administrador.",
       "callback": {
         "signingIn": "Iniciando sesión…",
         "failed": "No se pudo iniciar sesión",
