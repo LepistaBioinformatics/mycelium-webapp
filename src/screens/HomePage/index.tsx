@@ -8,7 +8,7 @@ import {
   FaGithub,
   FaLinkedin,
 } from "react-icons/fa";
-import { MdSecurity, MdSpeed, MdExtension, MdErrorOutline } from "react-icons/md";
+import { MdErrorOutline } from "react-icons/md";
 
 import Typography from "@/components/ui/Typography";
 import AppHeader from "@/components/ui/AppHeader";
@@ -19,6 +19,8 @@ import useHostedLogin from "@/hooks/use-hosted-login";
 import { withBasePath } from "@/functions/with-base-path";
 import CtaButton from "@/components/ui/CtaButton";
 import { LogIn } from "lucide-react";
+import NetworkBackdrop from "./NetworkBackdrop";
+import FlowDiagram from "./FlowDiagram";
 
 export default function HomePage() {
   const { t } = useTranslation();
@@ -41,10 +43,7 @@ export default function HomePage() {
   return (
     <div className="bg-background min-h-screen flex flex-col">
 
-      {/* Full-page logo background — light mode */}
-      <div className="fixed inset-0 z-0 dark:hidden bg-[url(/logo-blackwhite.png)] bg-center bg-cover opacity-[0.14]" />
-      {/* Full-page logo background — dark mode */}
-      <div className="fixed inset-0 z-0 hidden dark:block bg-[url(/logo-color.png)] bg-center bg-cover opacity-[0.18]" />
+      <NetworkBackdrop />
 
       <AppHeader discrete logout={logout} />
 
@@ -71,6 +70,7 @@ export default function HomePage() {
                 icon={LogIn}
                 onClick={signIn}
                 loading={isRedirecting}
+                className="bg-card/70 shadow-card backdrop-blur-sm hover:shadow-raised dark:bg-card/60"
               >
                 {isRedirecting
                   ? t("screens.HostedLogin.redirecting")
@@ -92,32 +92,7 @@ export default function HomePage() {
         <FaArrowCircleDown className="text-xl animate-bounce text-muted-foreground/60" />
       </div>
 
-      {/* ── Features ──────────────────────────────────────────────────────── */}
-      <section className="relative z-10 bg-muted/70 dark:bg-surface-900/80 px-6 py-20 border-t border-border backdrop-blur-sm">
-        <div className="max-w-5xl mx-auto flex flex-col gap-12">
-          <Typography as="h2" center decoration="bold">
-            {t(`${tHome}.features.title`)}
-          </Typography>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <FeatureCard
-              icon={<MdSecurity className="size-6" />}
-              title={t(`${tHome}.features.security.title`)}
-              description={t(`${tHome}.features.security.description`)}
-            />
-            <FeatureCard
-              icon={<MdSpeed className="size-6" />}
-              title={t(`${tHome}.features.performance.title`)}
-              description={t(`${tHome}.features.performance.description`)}
-            />
-            <FeatureCard
-              icon={<MdExtension className="size-6" />}
-              title={t(`${tHome}.features.extensibility.title`)}
-              description={t(`${tHome}.features.extensibility.description`)}
-            />
-          </div>
-        </div>
-      </section>
+      <FlowDiagram />
 
       {/* ── Footer ────────────────────────────────────────────────────────── */}
       <footer className="relative z-10 bg-card px-6 py-12 border-t border-border">
@@ -169,26 +144,6 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
-    </div>
-  );
-}
-
-// ── FeatureCard ──────────────────────────────────────────────────────────────
-
-interface FeatureCardProps {
-  icon: React.ReactNode;
-  title: string;
-  description: string;
-}
-
-function FeatureCard({ icon, title, description }: FeatureCardProps) {
-  return (
-    <div className="flex flex-col gap-4 p-6 rounded-xl border border-border bg-card shadow-card transition-shadow hover:shadow-raised">
-      <div className="size-12 flex items-center justify-center rounded-lg border border-brand-200 bg-brand-100 text-brand-700 dark:border-brand-700 dark:bg-brand-900/60 dark:text-brand-200">
-        {icon}
-      </div>
-      <Typography as="h5" decoration="semibold">{title}</Typography>
-      <Typography as="p" decoration="smooth">{description}</Typography>
     </div>
   );
 }

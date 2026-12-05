@@ -3,7 +3,7 @@ import Card from "@/components/ui/Card";
 import Typography from "@/components/ui/Typography";
 import useProfile from "@/hooks/use-profile";
 import { components } from "@/services/openapi/mycelium-schema";
-import { metaCreate } from "@/services/rpc/tenantOwner";
+import { metaCreateAll } from "@/services/rpc/tenantOwner";
 import { setNotification } from "@/states/notification.state";
 import { MycPermission } from "@/types/MyceliumPermission";
 import { MycRole } from "@/types/MyceliumRole";
@@ -77,30 +77,19 @@ export default function NotificationsCard({
 
     setIsSaving(true);
 
-    const results = await Promise.allSettled(
-      FIELD_KEYS.filter(
-        (key) => values[key as keyof NotificationsFormValues] !== ""
-      ).map((key) =>
-        metaCreate(
-          {
-            tenantId: tenant.id!,
-            key,
-            value: values[key as keyof NotificationsFormValues],
-          },
-          getAccessTokenSilently
-        )
-      )
+    const failed = await metaCreateAll(
+      tenant.id,
+      FIELD_KEYS.map((key) => [key, values[key as keyof NotificationsFormValues]]),
+      getAccessTokenSilently
     );
 
     setIsSaving(false);
 
-    const failed = results.filter((r) => r.status === "rejected");
-
-    if (failed.length > 0) {
+    if (failed > 0) {
       dispatch(
         setNotification({
           type: "error",
-          notification: `${failed.length} field(s) failed to save.`,
+          notification: `${failed} field(s) failed to save.`,
         })
       );
       return;

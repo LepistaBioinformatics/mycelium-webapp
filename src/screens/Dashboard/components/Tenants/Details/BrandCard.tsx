@@ -18,6 +18,17 @@ import { useForm } from "react-hook-form";
 
 const HEX_COLOR_PATTERN = /^#(?:[0-9a-fA-F]{3}){1,2}$/;
 
+/**
+ * The value a native color input needs ("#rrggbb"): expands the short form
+ * and falls back to black for anything that is not a hex color yet.
+ */
+function pickerValue(color: string | undefined): string {
+  if (!color || !HEX_COLOR_PATTERN.test(color)) return "#000000";
+  if (color.length === 7) return color.toLowerCase();
+
+  return `#${[...color.slice(1)].map((digit) => digit + digit).join("")}`.toLowerCase();
+}
+
 const FONT_SUGGESTIONS = [
   "Bricolage Grotesque",
   "Hanken Grotesk",
@@ -144,6 +155,7 @@ export default function BrandCard({ tenant, mutateTenantStatus }: Props) {
     handleSubmit: handleIdentitySubmit,
     reset: resetIdentity,
     watch: watchIdentity,
+    setValue: setIdentityValue,
     formState: { errors: identityErrors },
   } = useForm<TenantTagMeta>({
     defaultValues: {
@@ -498,8 +510,10 @@ export default function BrandCard({ tenant, mutateTenantStatus }: Props) {
                     )}
                   >
                     <div className="flex items-center gap-2">
-                      <span
-                        className="w-6 h-6 shrink-0 rounded-lg border border-zinc-300 dark:border-zinc-700"
+                      {/* Swatch that opens the system color picker; the
+                          text field beside it still takes a typed hex. */}
+                      <label
+                        className="relative size-8 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-input shadow-xs transition-shadow focus-within:ring-[3px] focus-within:ring-ring/40 hover:shadow-card"
                         style={{
                           backgroundColor: HEX_COLOR_PATTERN.test(
                             watchIdentity(field) ?? ""
@@ -507,7 +521,29 @@ export default function BrandCard({ tenant, mutateTenantStatus }: Props) {
                             ? watchIdentity(field)
                             : "transparent",
                         }}
-                      />
+                      >
+                        <input
+                          type="color"
+                          data-cy={`brand-color-picker-${field}`}
+                          aria-label={t(
+                            "screens.Dashboard.Tenants.AdvancedManagement.customization.brand.identity.pickColor",
+                            {
+                              color: t(
+                                `screens.Dashboard.Tenants.AdvancedManagement.customization.brand.identity.${labelKey}`
+                              ),
+                            }
+                          )}
+                          className="absolute inset-0 size-full cursor-pointer opacity-0"
+                          value={pickerValue(watchIdentity(field))}
+                          onChange={(event) =>
+                            setIdentityValue(
+                              field,
+                              event.target.value.toUpperCase(),
+                              { shouldDirty: true, shouldValidate: true }
+                            )
+                          }
+                        />
+                      </label>
                       <input
                         id={field}
                         className="rounded-md border border-input bg-field text-foreground shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-50 disabled:cursor-not-allowed px-2 py-1.5 text-sm w-full"

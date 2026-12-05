@@ -1,7 +1,7 @@
 import Banner from "@/components/ui/Banner";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import PermissionBadge from "@/components/ui/PermissionBadge";
+import RolePill from "@/components/ui/RolePill";
 import Typography from "@/components/ui/Typography";
 import { describeError } from "@/functions/describe-error";
 import { PendingInvitation } from "@/functions/list-pending-invitations";
@@ -66,12 +66,7 @@ function InvitationItem({
           <span>
             {t(`${PREFIX}.tenant`)}: {tenantName ?? invitation.tenantId}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2 py-0.5">
-            <span className="font-mono text-xs text-foreground">
-              {invitation.role}
-            </span>
-            <PermissionBadge permission={invitation.permission} />
-          </span>
+          <RolePill role={invitation.role} permission={invitation.permission} />
         </div>
       </div>
 

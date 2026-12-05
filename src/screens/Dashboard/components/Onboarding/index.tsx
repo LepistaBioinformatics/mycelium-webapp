@@ -25,6 +25,8 @@ import { MdChecklist } from "react-icons/md";
 import { onboardingProgress } from "@/functions/onboarding-progress";
 import isPrivilegedAccount from "@/functions/is-privileged-account";
 import { TextInput } from "@/components/ui/Input";
+import PhoneInput from "@/components/ui/PhoneInput";
+import { applyAccountLocale } from "@/i18n/config";
 
 type Account = components["schemas"]["Account"];
 type AccountStatus = "loading" | "exists" | "missing";
@@ -58,7 +60,7 @@ function makeMetaBoolRecord(value: boolean): MetaBoolRecord {
 }
 
 export default function Onboarding() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user, profile, getAccessTokenSilently } = useProfile();
@@ -110,11 +112,8 @@ export default function Onboarding() {
       phone_number: account.meta?.phone_number ?? prev.phone_number,
       job_title: account.meta?.job_title ?? prev.job_title,
     }));
-    if (account.meta?.locale) {
-      const i18nKey = account.meta.locale === "pt-BR" ? "ptBr" : account.meta.locale;
-      i18n.changeLanguage(i18nKey);
-    }
-  }, [account, i18n]);
+    applyAccountLocale(account.meta?.locale);
+  }, [account]);
 
   const handleCreateAccount = useCallback(async () => {
     if (!emailStr) return;
@@ -194,8 +193,7 @@ export default function Onboarding() {
         );
 
         if (key === "locale") {
-          const i18nKey = value === "pt-BR" ? "ptBr" : value;
-          i18n.changeLanguage(i18nKey);
+          applyAccountLocale(value, true);
         }
 
         setMetaSaved((prev) => ({ ...prev, [key]: true }));
@@ -216,7 +214,7 @@ export default function Onboarding() {
         setMetaSaving((prev) => ({ ...prev, [key]: false }));
       }
     },
-    [account, metaValues, getAccessTokenSilently, dispatch, t, i18n, tKey]
+    [account, metaValues, getAccessTokenSilently, dispatch, t, tKey]
   );
 
   const meta = account?.meta as Record<string, string> | undefined;
@@ -399,15 +397,13 @@ export default function Onboarding() {
                   </Typography>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <FormField label={t(`${tKey}.contact.phone`)} id="onboarding-phone">
-                      <TextInput
+                      <PhoneInput
                         id="onboarding-phone"
-                        type="tel"
-                        autoComplete="tel"
-                        placeholder="+1 555 000 0000"
+                        country={meta?.["custom:country"]}
                         value={metaValues.phone_number}
                         disabled={accountStatus !== "exists"}
-                        onChange={(event) =>
-                          setMetaValues((prev) => ({ ...prev, phone_number: event.target.value }))
+                        onChange={(value) =>
+                          setMetaValues((prev) => ({ ...prev, phone_number: value }))
                         }
                       />
                     </FormField>

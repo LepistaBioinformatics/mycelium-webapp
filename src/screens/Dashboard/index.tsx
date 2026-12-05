@@ -4,7 +4,7 @@ import useToggleSidebar from "@/hooks/use-toggle-sidebar";
 import { Link, Outlet } from "react-router";
 import Typography from "@/components/ui/Typography";
 import Button from "@/components/ui/Button";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
 import Modal from "@/components/ui/Modal";
 import buildRoutes from "@/constants/routes";
@@ -15,6 +15,7 @@ import PendingInvitationsBanner from "@/components/PendingInvitationsBanner";
 import MobileNavbar from "@/components/ui/MobileNavbar";
 import { useTranslation } from "react-i18next";
 import { accountsGet } from "@/services/rpc/beginners";
+import { applyAccountLocale } from "@/i18n/config";
 import { components } from "@/services/openapi/mycelium-schema";
 import {
   hasRealAccountName,
@@ -45,7 +46,7 @@ export default function Dashboard() {
   return (
     <div
       id="Dashboard"
-      className="relative flex min-h-screen max-h-screen w-screen overflow-y-auto overflow-x-hidden scrollbar"
+      className="relative flex h-dvh w-screen overflow-hidden"
     >
       {/* Layout spacer — holds the sidebar slot so content is never hidden behind it.
           Sidebar itself is absolute, so hover-expansion overlays without pushing content. */}
@@ -71,7 +72,9 @@ export default function Dashboard() {
         ))}
       </Sidebar>
 
-      <div className="flex-1 overflow-y-auto scrollbar pb-16 sm:pb-0">
+      {/* Pages that fill the viewport (`PageBody fill`) scroll their own list
+          and never overflow this column; the others scroll here. */}
+      <div className="flex-1 min-w-0 flex flex-col overflow-y-auto scrollbar pb-16 sm:pb-0">
         <RequiredContactInfoBanner />
         <PendingInvitationsBanner />
         <Outlet />
@@ -134,6 +137,13 @@ function MainHeader({ isOpen }: { isOpen: boolean }) {
     () => accountsGet(getAccessTokenSilently),
     { revalidateOnFocus: false, revalidateOnReconnect: false }
   );
+
+  // The dashboard shell is mounted on every dashboard route, so the account's
+  // preferred language reaches all of them, not only the getting started page.
+  const locale = account?.meta?.locale;
+  useEffect(() => {
+    applyAccountLocale(locale);
+  }, [locale]);
 
   const email = user?.email
     ? `${user.email.username}@${user.email.domain}`

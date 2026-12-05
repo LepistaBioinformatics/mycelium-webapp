@@ -2,9 +2,9 @@ import Card from "@/components/ui/Card";
 import Typography from "@/components/ui/Typography";
 import { components } from "@/services/openapi/mycelium-schema";
 import { RiRobot2Line } from "react-icons/ri";
-import PermissionBadge from "@/components/ui/PermissionBadge";
-import { buttonStyles } from "@/components/ui/button-styles";
-import { BadgeCheck, Clock, KeyRound } from "lucide-react";
+import RolePill, { rolePillStyles } from "@/components/ui/RolePill";
+import ExpandingAction from "@/components/ui/ExpandingAction";
+import { KeyRound } from "lucide-react";
 import { ActiveTab } from "./active-tab";
 import { useTranslation } from "react-i18next";
 import { MycRole } from "@/types/MyceliumRole";
@@ -104,7 +104,12 @@ export default function LicensedResourcesSection({ licensedResources }: Props) {
                 verified: r.verified,
               };
             })
-            ?.filter((role, index, self) => self.indexOf(role) === index)
+            ?.filter(
+              (role, index, self) =>
+                self.findIndex(
+                  (other) => other.role === role.role && other.perm === role.perm
+                ) === index
+            )
             ?.sort((a, b) => a.role.localeCompare(b.role)),
         };
       })
@@ -135,7 +140,7 @@ export default function LicensedResourcesSection({ licensedResources }: Props) {
     if (resource.role === MycRole.TenantManager) {
       return {
         text: t(
-          "screens.Dashboard.LicensedResourcesSection.accountType.types.tenantScoped"
+          "screens.Dashboard.LicensedResourcesSection.accountType.types.tenantManager"
         ),
         Icon: GrUserManager,
       };
@@ -144,7 +149,7 @@ export default function LicensedResourcesSection({ licensedResources }: Props) {
     if (resource.role === MycRole.SystemManager) {
       return {
         text: t(
-          "screens.Dashboard.LicensedResourcesSection.accountType.types.systemScoped"
+          "screens.Dashboard.LicensedResourcesSection.accountType.types.systemManager"
         ),
         Icon: GrUserManager,
       };
@@ -227,7 +232,7 @@ export default function LicensedResourcesSection({ licensedResources }: Props) {
                         >
                           {resource.name}
                         </Link>
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-2 py-0.5 text-xs text-muted-foreground dark:bg-surface-800">
+                        <span className={`${rolePillStyles} gap-1.5 text-muted-foreground`}>
                           <accountType.Icon className="size-3.5" />
                           {accountType.text}
                         </span>
@@ -235,44 +240,26 @@ export default function LicensedResourcesSection({ licensedResources }: Props) {
 
                       <div className="flex flex-wrap items-center gap-2">
                         {resource.roles.map((role) => (
-                          <span
+                          <RolePill
                             key={`${role.role}-${role.perm}`}
+                            role={role.role}
+                            permission={role.perm}
+                            verified={role.verified}
+                            pendingHref={`/dashboard/profile?tab=${ActiveTab.Invitations}`}
                             title={t(
                               "screens.Dashboard.LicensedResourcesSection.role.title",
                               { role: role.role }
                             )}
-                            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2 py-0.5 text-sm"
-                          >
-                            <span className="font-mono text-xs text-foreground">
-                              {role.role}
-                            </span>
-                            <PermissionBadge permission={role.perm} />
-                            {role.verified ? (
-                              <span className="inline-flex items-center gap-0.5 text-xs text-green-700 dark:text-green-300">
-                                <BadgeCheck className="size-3.5" />
-                                {t(
-                                  "screens.Dashboard.LicensedResourcesSection.verified"
-                                )}
-                              </span>
-                            ) : (
-                              <Link
-                                to={`/dashboard/profile?tab=${ActiveTab.Invitations}`}
-                                onClick={(event) => event.stopPropagation()}
-                                className="inline-flex items-center gap-0.5 text-xs text-amber-700 dark:text-amber-300 hover:underline"
-                              >
-                                <Clock className="size-3.5" />
-                                {t(
-                                  "screens.Dashboard.LicensedResourcesSection.pending"
-                                )}
-                              </Link>
-                            )}
-                          </span>
+                          />
                         ))}
                       </div>
                     </div>
 
-                    <button
-                      type="button"
+                    <ExpandingAction
+                      icon={<KeyRound className="size-4" />}
+                      label={t(
+                        "screens.Dashboard.LicensedResourcesSection.createConnectionString.title"
+                      )}
                       title={t(
                         "screens.Dashboard.LicensedResourcesSection.createConnectionString.description"
                       )}
@@ -283,13 +270,7 @@ export default function LicensedResourcesSection({ licensedResources }: Props) {
                           resource.tenantId
                         );
                       }}
-                      className={`${buttonStyles({ intent: "secondary", size: "xs" })} w-fit shrink-0`}
-                    >
-                      <KeyRound className="size-3.5" />
-                      {t(
-                        "screens.Dashboard.LicensedResourcesSection.createConnectionString.title"
-                      )}
-                    </button>
+                    />
                   </li>
                 );
               })}

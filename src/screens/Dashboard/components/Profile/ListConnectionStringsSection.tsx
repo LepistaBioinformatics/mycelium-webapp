@@ -1,3 +1,4 @@
+import ExpandingAction from "@/components/ui/ExpandingAction";
 import useSWR from "swr";
 import Skeleton from "@/components/ui/Skeleton";
 import { useTranslation } from "react-i18next";
@@ -295,19 +296,23 @@ export default function ListConnectionStringsSection() {
             <span className="min-w-0 flex-1 text-sm text-muted-foreground">
               {t("screens.Dashboard.ListConnectionStringsSection.description")}
             </span>
-            <div className="flex shrink-0 flex-wrap gap-2">
+            <div className="flex shrink-0 flex-wrap gap-2 sm:self-end lg:self-auto">
               {canIssueNotifications && (
-                <Button size="sm" intent="info" onClick={() => setIsIssuing(true)}>
-                  <Mail className="size-4" />
-                  {t(
+                <ExpandingAction
+                  intent="info"
+                  icon={<Mail className="size-4" />}
+                  label={t(
                     "screens.Dashboard.ListConnectionStringsSection.issueNotification"
                   )}
-                </Button>
+                  onClick={() => setIsIssuing(true)}
+                />
               )}
-              <Button size="sm" onClick={() => setIsCreating(true)}>
-                <KeyRound className="size-4" />
-                {t("screens.Dashboard.ListConnectionStringsSection.create")}
-              </Button>
+              <ExpandingAction
+                intent="primary"
+                icon={<KeyRound className="size-4" />}
+                label={t("screens.Dashboard.ListConnectionStringsSection.create")}
+                onClick={() => setIsCreating(true)}
+              />
             </div>
           </div>
 

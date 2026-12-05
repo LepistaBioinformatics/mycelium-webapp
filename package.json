@@ -21,6 +21,7 @@
     "clsx": "^2.1.1",
     "i18next": "^26.3.4",
     "isbot": "^5",
+    "libphonenumber-js": "^1.13.18",
     "lucide-react": "^1.77.0",
     "radix-ui": "^1.8.1",
     "react": "^19.0.0",

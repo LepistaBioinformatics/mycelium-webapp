@@ -3,22 +3,34 @@
     "HomePage": {
       "hero": {
         "name": "Mycelium API Gateway",
-        "tagline": "Gateway de API seguro e extensível para aplicações modernas",
+        "tagline": "Uma porta segura para tudo o que você precisa.",
         "description": "Conecte. Proteja. Escale. Um gateway de API resiliente e orgânico que conecta centenas de serviços com a velocidade e confiabilidade de uma rede neural."
       },
       "features": {
         "title": "Por que Mycelium?",
-        "security": {
-          "title": "Segurança em primeiro lugar",
-          "description": "Autenticação JWT, login hospedado por código enviado por e-mail e permissões granulares por função prontos para uso."
-        },
-        "performance": {
-          "title": "Alto desempenho",
-          "description": "Construído com Rust e Actix-Web — abstrações de custo zero e I/O assíncrono para máxima vazão."
-        },
-        "extensibility": {
-          "title": "Extensível",
-          "description": "API JSON-RPC 2.0, webhooks e um SDK Python para integrar com seus serviços downstream."
+        "lead": "Quem está chamando e o que pode fazer? Respondido uma vez, antes do seu código.",
+        "gateway": "Gateway",
+        "steps": {
+          "request": {
+            "label": "Requisição",
+            "title": "Uma requisição chega",
+            "description": "Um usuário ou uma aplicação chama um serviço enviando apenas o seu token."
+          },
+          "identity": {
+            "label": "Identidade",
+            "title": "Quem chama é identificado",
+            "description": "O token é validado na borda contra qualquer um dos múltiplos provedores de identidade e resolvido em uma única identidade."
+          },
+          "policy": {
+            "label": "Política",
+            "title": "O acesso é decidido",
+            "description": "RBAC na rota: tenant, conta e papel são conferidos antes de qualquer encaminhamento."
+          },
+          "service": {
+            "label": "Serviço",
+            "title": "O serviço só faz o trabalho dele",
+            "description": "Ele recebe um perfil verificado e assinado e aplica FBAC: reduz esse contexto até o recurso em questão, sem código de autenticação próprio."
+          }
         }
       },
       "footer": {
@@ -40,7 +52,11 @@
           "manage": "Gerenciar",
           "telegramLinked": "Vinculado",
           "telegramNotLinked": "Não vinculado",
-          "contactInfoFieldsFilled": "{{count}}/{{total}} campos preenchidos"
+          "contactInfoFieldsFilled": "{{count}}/{{total}} campos preenchidos",
+          "invitationsCount_one": "{{count}} pendente",
+          "invitationsCount_other": "{{count}} pendentes",
+          "noInvitations": "Nenhum pendente",
+          "recentActivity": "Seus últimos acessos"
         },
         "loggedInAs": {
           "prefix": "Usuário",
@@ -65,6 +81,14 @@
           },
           "phoneNumber": {
             "title": "Telefone"
+          },
+          "country": {
+            "title": "País",
+            "placeholder": "Selecione um país"
+          },
+          "address": {
+            "title": "Endereço",
+            "placeholder": "Rua, número, cidade, CEP"
           },
           "jobTitle": {
             "title": "Cargo",
@@ -283,12 +307,26 @@
           "title": "Função atribuída a você",
           "prefix": "Com papel"
         },
+        "accountType": {
+          "title": "Tipo",
+          "prefix": "Tipo",
+          "types": {
+            "system": "Sistema",
+            "subscription": "Assinatura",
+            "tenantManager": "Gerente do namespace",
+            "systemManager": "Gerente do sistema"
+          }
+        },
+        "createConnectionString": {
+          "title": "Criar string de conexão",
+          "prefix": "Criar",
+          "description": "Crie uma string de conexão para a conta. Ela será usada para autenticar sua conta de forma programática.",
+          "button": "Criar"
+        },
         "permission": {
           "title": "Permissão atribuída a você",
           "prefix": "Você pode"
-        },
-        "verified": "Verificado",
-        "pending": "Pendente — aceite o convite"
+        }
       },
       "TelegramConfig": {
         "title": "Integração com Telegram",
@@ -428,6 +466,29 @@
           }
         },
         "AdvancedManagement": {
+          "journey": {
+            "title": "Configure este namespace",
+            "progress": "{{done}} de {{total}}",
+            "done": "Concluído",
+            "steps": {
+              "notifications": {
+                "title": "Configurar notificações",
+                "hint": "E-mail de suporte e idioma das mensagens"
+              },
+              "brand": {
+                "title": "Definir a marca",
+                "hint": "Logo e cores exibidos aos usuários"
+              },
+              "legal": {
+                "title": "Informações legais",
+                "hint": "Razão social, CNPJ e país"
+              },
+              "management": {
+                "title": "Criar a conta de gerenciamento",
+                "hint": "A conta que administra as demais"
+              }
+            }
+          },
           "title": "Gerenciamento avançado",
           "longDescription": "Você pode gerenciar as pessoas e configurações do seu namespace aqui. Comece adicionando proprietários e contas de gerenciamento para configurar o namespace, depois convide usuários adicionais conforme necessário. Todas as outras opções de configuração estão disponíveis na seção Configurações do Namespace.",
           "breadcrumb": "Namespaces",
@@ -562,6 +623,7 @@
             },
             "owners": {
               "title": "Proprietários",
+              "invite": "Convidar um proprietário",
               "description": "Proprietários podem gerenciar as informações legais e estrutura organizacional do namespace, assim como possuir autonomia para convidar gerentes e outros proprietários. Use o botão de registro para adicionar proprietários.",
               "name": {
                 "title": "Nome do proprietário",
@@ -597,6 +659,7 @@
             "description": "Personalize o namespace com tags, marca e configurações de contas de subscrição.",
             "managers": {
               "title": "Gerentes do namespace",
+              "invite": "Convidar um gerente",
               "description": "Gerentes administrarão tags, marca e configurações de contas de subscrição do namespace. Use o botão de registro para adicionar gerentes.",
               "createManagementAccount": "Criar conta de gerenciamento",
               "createManagementAccountDescription": "Você deve completar essa ação antes de convidar gerentes para o namespace.",
@@ -620,6 +683,7 @@
                 "primaryColor": "Cor primária",
                 "secondaryColor": "Cor secundária",
                 "accentColor": "Cor de destaque",
+                "pickColor": "Escolher {{color}}",
                 "invalidHex": "Informe uma cor hexadecimal válida (ex: #9260C4)",
                 "headingFontFamily": "Fonte de título",
                 "bodyFontFamily": "Fonte de texto",
@@ -672,7 +736,6 @@
             }
           },
           "unverified": {
-            "label": "Não verificado",
             "title": "O convidado ainda não confirmou este convite"
           }
         },
@@ -1428,6 +1491,14 @@
         "title": "Atualizado por",
         "prefix": "Atualizado por"
       }
+    },
+    "LanguageMenu": {
+      "label": "Idioma"
+    },
+    "RolePill": {
+      "verified": "Verificado",
+      "pending": "Pendente",
+      "acceptInvitation": "Aceitar este convite"
     },
     "Skeleton": {
       "loading": "Carregando…"

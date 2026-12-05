@@ -3,6 +3,7 @@ import Typography from "./Typography";
 import { Link } from "react-router";
 import { PiSignOutBold } from "react-icons/pi";
 import useProfile from "@/hooks/use-profile";
+import LanguageMenu from "@/components/LanguageMenu";
 
 const appHeaderStyles = cva(
   "text-white dark:text-white absolute top-0 w-full mx-auto px-2 sm:px-5 z-30",
@@ -45,9 +46,13 @@ export default function AppHeader({
             <Link to="/">Mycelium</Link>
           </Typography>
         </div>
-        <div className="flex items-center gap-8 rounded-lg p-2 transition-colors hover:bg-muted">
+        <div className="flex items-center gap-2">
+          <LanguageMenu />
           {user && (
-            <div onClick={logout} className="cursor-pointer">
+            <div
+              onClick={logout}
+              className="cursor-pointer rounded-lg p-2 transition-colors hover:bg-muted"
+            >
               <PiSignOutBold className="text-zinc-800 dark:text-zinc-300" />
             </div>
           )}

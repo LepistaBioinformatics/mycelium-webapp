@@ -29,7 +29,7 @@ const containerStyles = cva("", {
       false: "mx-auto w-full xl:max-w-4xl",
     },
     sticky: {
-      true: "sticky top-2 my-2 sm:my-12",
+      true: "sticky top-2 my-2 sm:mt-4 sm:mb-6",
       false: "",
     },
   },

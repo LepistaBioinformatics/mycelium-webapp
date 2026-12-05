@@ -3,9 +3,16 @@ import Skeleton from "@/components/ui/Skeleton";
 import { useTranslation } from "react-i18next";
 import Typography from "@/components/ui/Typography";
 import { components } from "@/services/openapi/mycelium-schema";
-import { MdManageAccounts, MdOutlineLinkOff, MdContactPhone } from "react-icons/md";
+import {
+  MdManageAccounts,
+  MdOutlineLinkOff,
+  MdContactPhone,
+  MdHistory,
+  MdOutlineMarkEmailUnread,
+} from "react-icons/md";
 import { SlOrganization } from "react-icons/sl";
 import { IoOptions } from "react-icons/io5";
+import usePendingInvitations from "@/hooks/use-pending-invitations";
 import { ActiveTab } from "./active-tab";
 
 type Profile = components["schemas"]["Profile"];
@@ -42,6 +49,8 @@ export default function Overview({
 }: Props) {
   const { t } = useTranslation();
 
+  const { invitations } = usePendingInvitations();
+
   const telegramLinked = !!profile?.meta?.["telegram_user"];
 
   const contactInfoCount = CONTACT_INFO_FIELD_KEYS.filter(
@@ -59,6 +68,15 @@ export default function Overview({
               count: licensedResourcesCount,
             })
           : t(`${BASE}.noLicensedResources`),
+    },
+    {
+      tab: ActiveTab.Invitations,
+      icon: <MdOutlineMarkEmailUnread size={20} />,
+      labelKey: "screens.Dashboard.PendingInvitationsSection.tabName",
+      status:
+        invitations.length > 0
+          ? t(`${BASE}.invitationsCount`, { count: invitations.length })
+          : t(`${BASE}.noInvitations`),
     },
     {
       tab: ActiveTab.TenantOwnership,
@@ -93,6 +111,12 @@ export default function Overview({
       ) : (
         <Skeleton className="w-28 mt-1" />
       ),
+    },
+    {
+      tab: ActiveTab.RecentActivity,
+      icon: <MdHistory size={20} />,
+      labelKey: "screens.Dashboard.Profile.RecentActivitySection.tabName",
+      status: t(`${BASE}.recentActivity`),
     },
   ];
 

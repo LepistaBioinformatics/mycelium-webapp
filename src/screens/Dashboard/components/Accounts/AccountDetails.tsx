@@ -284,19 +284,17 @@ export default function AccountDetails({ onClose }: Props) {
     return null;
   }, [account]);
 
-  const Container = ({ children }: BaseProps) => (
-    <SideCurtain
-      open={isOpen}
-      title={t("screens.Dashboard.Accounts.AccountDetails.title")}
-      handleClose={handleClose}
-    >
-      {children}
-    </SideCurtain>
-  );
+  // Every branch below renders the same `SideCurtain` element, so the curtain
+  // stays mounted while the account loads instead of closing and reopening.
+  const curtainProps = {
+    open: isOpen,
+    title: t("screens.Dashboard.Accounts.AccountDetails.title"),
+    handleClose,
+  };
 
   if (!account && !isLoading) {
     return (
-      <Container>
+      <SideCurtain {...curtainProps}>
         <div className="flex flex-col gap-8 items-center justify-center h-full">
           <img
             src={withBasePath("undraw.co/undraw_void_wez2.svg")}
@@ -318,27 +316,23 @@ export default function AccountDetails({ onClose }: Props) {
             />
           </div>
         </div>
-      </Container>
+      </SideCurtain>
     );
   }
 
   if (!account) {
     return (
-      <Container>
+      <SideCurtain {...curtainProps}>
         <div className="flex flex-col gap-8 p-4">
           <Skeleton.Header lines={2} />
           <Skeleton.Fields count={5} />
         </div>
-      </Container>
+      </SideCurtain>
     );
   }
 
   return (
-    <SideCurtain
-      open={isOpen}
-      title={t("screens.Dashboard.Accounts.AccountDetails.title")}
-      handleClose={handleClose}
-    >
+    <SideCurtain {...curtainProps}>
       {account && (
         <IntroSection
           prefix={t("screens.Dashboard.Accounts.AccountDetails.name.prefix")}

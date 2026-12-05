@@ -29,6 +29,8 @@ import IntroSection from "@/components/ui/IntroSection";
 import { Link } from "react-router";
 import AccountName from "@/components/AccountName";
 import useAccountDetailsLink from "@/hooks/use-account-details-link";
+import TenantMark from "@/components/ui/TenantMark";
+import { tenantBrand } from "@/functions/tenant-brand";
 
 type Padding = keyof typeof projectVariants.padding;
 
@@ -439,6 +441,11 @@ export default function PaginatedAccounts({
                     "screens.Dashboard.Accounts.PaginatedAccounts.resultsBasedOnTenant"
                   )}
                 </Typography>
+                <TenantMark
+                  name={tenantInfo.name}
+                  brand={tenantBrand(tenantInfo)}
+                  size="sm"
+                />
                 <Typography as="span" decoration="semibold">
                   {tenantInfo.name}
                 </Typography>

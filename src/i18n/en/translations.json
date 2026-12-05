@@ -3,22 +3,34 @@
     "HomePage": {
       "hero": {
         "name": "Mycelium API Gateway",
-        "tagline": "Secure, extensible API gateway for modern applications",
+        "tagline": "One secure way in to everything you need.",
         "description": "Connect. Secure. Scale. A resilient, organic API gateway that connects hundreds of services with the speed and reliability of a neural network."
       },
       "features": {
         "title": "Why Mycelium?",
-        "security": {
-          "title": "Security-first",
-          "description": "JWT-based authentication, hosted email-code login, and fine-grained role permissions out of the box."
-        },
-        "performance": {
-          "title": "High performance",
-          "description": "Built with Rust and Actix-Web — zero-cost abstractions and async I/O for maximum throughput."
-        },
-        "extensibility": {
-          "title": "Extensible",
-          "description": "JSON-RPC 2.0 API, webhooks, and a Python SDK to integrate with your downstream services."
+        "lead": "Who is calling, and what may they do? Answered once, before your code runs.",
+        "gateway": "Gateway",
+        "steps": {
+          "request": {
+            "label": "Request",
+            "title": "A request arrives",
+            "description": "A user or an application calls a service and sends nothing but its token."
+          },
+          "identity": {
+            "label": "Identity",
+            "title": "The caller is identified",
+            "description": "The token is validated at the edge against any of several identity providers and resolved to a single identity."
+          },
+          "policy": {
+            "label": "Policy",
+            "title": "Access is decided",
+            "description": "RBAC at the route: tenant, account and role are checked before anything is forwarded."
+          },
+          "service": {
+            "label": "Service",
+            "title": "The service just does its job",
+            "description": "It receives a verified, signed profile and applies FBAC: it reduces that context down to the resource in question, with no auth code of its own."
+          }
         }
       },
       "footer": {
@@ -40,7 +52,11 @@
           "manage": "Manage",
           "telegramLinked": "Linked",
           "telegramNotLinked": "Not linked",
-          "contactInfoFieldsFilled": "{{count}}/{{total}} fields filled"
+          "contactInfoFieldsFilled": "{{count}}/{{total}} fields filled",
+          "invitationsCount_one": "{{count}} pending",
+          "invitationsCount_other": "{{count}} pending",
+          "noInvitations": "None pending",
+          "recentActivity": "Your latest logins"
         },
         "loggedInAs": {
           "prefix": "User",
@@ -65,6 +81,14 @@
           },
           "phoneNumber": {
             "title": "Phone number"
+          },
+          "country": {
+            "title": "Country",
+            "placeholder": "Select a country"
+          },
+          "address": {
+            "title": "Address",
+            "placeholder": "Street, number, city, postal code"
           },
           "jobTitle": {
             "title": "Job title",
@@ -302,9 +326,7 @@
           "prefix": "Create",
           "description": "Create a connection string for the account. This connection string will be used to authenticate your account programmatically.",
           "button": "Create"
-        },
-        "verified": "Verified",
-        "pending": "Pending — accept it"
+        }
       },
       "TelegramConfig": {
         "title": "Telegram Integration",
@@ -451,6 +473,29 @@
           "success": "Successful created subscription manager account"
         },
         "AdvancedManagement": {
+          "journey": {
+            "title": "Set up this namespace",
+            "progress": "{{done}} of {{total}}",
+            "done": "Done",
+            "steps": {
+              "notifications": {
+                "title": "Configure notifications",
+                "hint": "Support email and language of the messages"
+              },
+              "brand": {
+                "title": "Set the brand",
+                "hint": "Logo and colors shown to its users"
+              },
+              "legal": {
+                "title": "Add legal information",
+                "hint": "Legal name, tax ID and country"
+              },
+              "management": {
+                "title": "Create the management account",
+                "hint": "The account that manages the others"
+              }
+            }
+          },
           "title": "Advanced Management",
           "longDescription": "You can manage your namepace people and settings here. ",
           "breadcrumb": "Namespaces",
@@ -588,6 +633,7 @@
             },
             "owners": {
               "title": "Owners",
+              "invite": "Invite an owner",
               "description": "Owners can manage the legal information and organizational structure of Namespace, as well as have autonomy to invite managers and other owners. ",
               "name": {
                 "title": "Owner's name",
@@ -623,6 +669,7 @@
             "description": "Customize Namespace with tags, brand and subscription accounts.",
             "managers": {
               "title": "Namespace Managers",
+              "invite": "Invite a manager",
               "description": "Managers will administer tags, brand and subscription accounts of Namespace. ",
               "createManagementAccount": "Create management account",
               "createManagementAccountDescription": "You should complete this action before inviting managers to namepace.",
@@ -646,6 +693,7 @@
                 "primaryColor": "Primary color",
                 "secondaryColor": "Secondary color",
                 "accentColor": "Accent color",
+                "pickColor": "Pick the {{color}}",
                 "invalidHex": "Enter a valid hex color (e.g. #9260C4)",
                 "headingFontFamily": "Heading font",
                 "bodyFontFamily": "Body font",
@@ -716,7 +764,6 @@
             }
           },
           "unverified": {
-            "label": "Not verified",
             "title": "The guest has not confirmed this invitation yet"
           }
         },
@@ -1507,6 +1554,14 @@
         "title": "Updated by",
         "prefix": "Updated by"
       }
+    },
+    "LanguageMenu": {
+      "label": "Language"
+    },
+    "RolePill": {
+      "verified": "Verified",
+      "pending": "Pending",
+      "acceptInvitation": "Accept this invitation"
     },
     "Skeleton": {
       "loading": "Loading…"

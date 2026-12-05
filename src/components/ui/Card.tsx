@@ -3,7 +3,7 @@ import {
   projectVariants,
   projectDefaultVariants,
 } from "@/constants/shared-component-styles";
-import { ComponentProps } from "react";
+import { ComponentProps, createContext, ReactNode, useContext } from "react";
 
 const { width, height, padding, margin } = projectVariants;
 
@@ -11,10 +11,16 @@ const { width, height, padding, margin } = projectVariants;
 // ? Card Container
 // ? ---------------------------------------------------------------------------
 
-const cardContainerStyles = cva(
-  "p-2 rounded-xl border border-brand-600/25 dark:border-brand-400/20 shadow-card text-muted-foreground bg-card",
-  {
+// Where the nearest card is drawn: as a box of its own, or straight on the
+// page (see `Plain` below).
+const SurfaceContext = createContext<"card" | "plain">("card");
+
+const cardContainerStyles = cva("text-muted-foreground", {
     variants: {
+      surface: {
+        card: "p-2 rounded-xl border border-brand-600/25 dark:border-brand-400/20 shadow-card bg-card",
+        plain: "",
+      },
       height,
       padding,
       margin,
@@ -45,27 +51,27 @@ const cardContainerStyles = cva(
       group: {
         true: "group",
       },
-      // Signature containers with unbounded content (long forms, e.g.
-      // Tenant Details' tabs) opt out with scroll={false} — show
-      // everything, let the page scroll instead of clipping internally.
+      // Wide content (tables) scrolls sideways inside the card. The card
+      // never caps its own height: the page region around it is the one
+      // vertical scroller, so there is no scroll inside a scroll.
       scroll: {
-        true: "overflow-auto scrollbar max-h-fit lg:max-h-[80vh]",
+        true: "overflow-auto scrollbar max-h-fit",
         false: "",
       },
     },
     defaultVariants: {
       ...projectDefaultVariants,
+      surface: "card",
       padding: "md",
       textAlign: "left",
       group: false,
       scroll: true,
     },
-  }
-);
+});
 
 interface CardContainerProps
   extends BaseProps,
-    VariantProps<typeof cardContainerStyles> {}
+    Omit<VariantProps<typeof cardContainerStyles>, "surface"> {}
 
 function CardContainer({
   height,
@@ -79,22 +85,50 @@ function CardContainer({
   scroll,
   ...props
 }: CardContainerProps) {
+  const surface = useContext(SurfaceContext);
+
+  // A plain card has no box, so the size and padding its caller asked for
+  // do not apply: it is as wide as its region and as tall as its content.
+  const className =
+    surface === "plain"
+      ? cardContainerStyles({
+          surface,
+          height: "fit",
+          width: "alwaysFull",
+          padding: "none",
+          flex,
+          textAlign,
+          group,
+          scroll,
+        })
+      : cardContainerStyles({
+          height,
+          width,
+          padding,
+          flex,
+          textAlign,
+          dashed,
+          flex1,
+          group,
+          scroll,
+        });
+
   return (
-    <div
-      id="CardContainer"
-      className={cardContainerStyles({
-        height,
-        width,
-        padding,
-        flex,
-        textAlign,
-        dashed,
-        flex1,
-        group,
-        scroll,
-      })}
-      {...props}
-    />
+    // Cards nested inside this one are boxes again
+    <SurfaceContext.Provider value="card">
+      <div id="CardContainer" className={className} {...props} />
+    </SurfaceContext.Provider>
+  );
+}
+
+/**
+ * Draws the cards directly inside it without a box (no border, background
+ * or shadow), for regions that already frame their content, such as a tab
+ * pane.
+ */
+function Plain({ children }: { children: ReactNode }) {
+  return (
+    <SurfaceContext.Provider value="plain">{children}</SurfaceContext.Provider>
   );
 }
 
@@ -184,6 +218,6 @@ function Body({ flex, gap, justify, width, align, ...props }: BodyCardProps) {
 // ? Composite Container
 // ? ---------------------------------------------------------------------------
 
-const Card = Object.assign(CardContainer, { Header, Body });
+const Card = Object.assign(CardContainer, { Header, Body, Plain });
 
 export default Card;

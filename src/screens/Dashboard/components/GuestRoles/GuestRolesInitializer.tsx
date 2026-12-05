@@ -6,6 +6,7 @@ import useProfile from "@/hooks/use-profile";
 import useSuspenseError from "@/hooks/use-suspense-error";
 import { guestRolesCreateSystemRoles } from "@/services/rpc/managers";
 import { Bot } from "lucide-react";
+import { rolePillStyles } from "@/components/ui/RolePill";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -85,7 +86,7 @@ export default function GuestRolesInitializer({ onSuccess }: Props) {
               {SYSTEM_ROLES.map((role) => (
                 <li
                   key={role}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2 py-0.5 text-sm"
+                  className={`${rolePillStyles} gap-1.5`}
                 >
                   <Bot className="size-3.5 text-brand-600 dark:text-brand-300" />
                   {role}
