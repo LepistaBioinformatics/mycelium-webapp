@@ -43,6 +43,33 @@ export function metaCreate(
   );
 }
 
+/**
+ * Save several meta keys of one namespace, skipping empty values. Returns how
+ * many keys failed.
+ *
+ * One request at a time: the gateway rewrites the whole meta object on each
+ * call, so parallel calls overwrite each other and only one key survives.
+ */
+export async function metaCreateAll(
+  tenantId: string,
+  entries: [TenantMetaKey, string][],
+  getToken: () => Promise<string>
+): Promise<number> {
+  let failed = 0;
+
+  for (const [key, value] of entries) {
+    if (value === "") continue;
+
+    try {
+      await metaCreate({ tenantId, key, value }, getToken);
+    } catch {
+      failed += 1;
+    }
+  }
+
+  return failed;
+}
+
 // ---------------------------------------------------------------------------
 // Owner
 // ---------------------------------------------------------------------------

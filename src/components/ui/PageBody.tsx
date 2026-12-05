@@ -9,8 +9,22 @@ import {
 
 const { width, height, margin, padding } = projectVariants;
 
-const containerStyles = cva("min-h-screen overflow-x-hidden scrollbar mb-24", {
+// `clip`, not `hidden`: hiding overflow would turn the page into a scroll
+// container and break `position: sticky` for everything inside it.
+const containerStyles = cva("overflow-x-clip", {
   variants: {
+    // A filling page takes exactly the height its parent leaves and hands the
+    // scrolling to one inner region (a list), so the page itself never
+    // scrolls. Other pages grow with their content and the column around
+    // them scrolls.
+    //
+    // The minimum height keeps that inner region usable: when the viewport is
+    // too short (or banners above take the room), the page stops shrinking and
+    // the column around it scrolls instead.
+    fill: {
+      false: "min-h-screen mb-24 shrink-0",
+      true: "flex-1 min-h-[28rem] flex flex-col",
+    },
     padding,
     margin,
     height,
@@ -53,6 +67,7 @@ const containerStyles = cva("min-h-screen overflow-x-hidden scrollbar mb-24", {
   },
   defaultVariants: {
     ...projectDefaultVariants,
+    fill: false,
     flex: false,
     align: "start",
     justify: "start",
@@ -74,12 +89,14 @@ function Container({
   justify,
   height,
   width,
+  fill,
   ...props
 }: ContainerProps) {
   return (
     <div
       id="PageBody"
       className={containerStyles({
+        fill,
         flex,
         gap,
         padding,
@@ -181,6 +198,10 @@ const Breadcrumb = Object.assign(BreadcrumbContainer, { Item: BreadcrumbItem });
 
 const contentStyles = cva("", {
   variants: {
+    // Inside a filling `PageBody`: takes the height left under the breadcrumb.
+    fill: {
+      true: "flex-1 min-h-0",
+    },
     padding,
     margin,
     width,
@@ -228,12 +249,21 @@ function Content({
   container,
   wrap,
   margin,
+  fill,
   ...props
 }: ContentProps) {
   return (
     <div
       id="PageBodyContent"
-      className={contentStyles({ flex, gap, padding, container, wrap, margin })}
+      className={contentStyles({
+        fill,
+        flex,
+        gap,
+        padding,
+        container,
+        wrap,
+        margin,
+      })}
       {...props}
     >
       {children}

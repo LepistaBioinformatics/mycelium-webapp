@@ -21,7 +21,7 @@ export default function DashBoardBody({
   isLoading,
 }: Props) {
   return (
-    <PageBody padding={padding} width="full">
+    <PageBody padding={padding} width="full" fill>
       {breadcrumb && (
         <PageBody.Breadcrumb>
           <ControlPanelBreadcrumbItem />
@@ -29,7 +29,7 @@ export default function DashBoardBody({
         </PageBody.Breadcrumb>
       )}
 
-      <PageBody.Content flex="col" gap={1}>
+      <PageBody.Content flex="col" gap={1} fill container={false}>
         <SearchBar
           term={term}
           onSubmit={onSubmit}
@@ -37,9 +37,13 @@ export default function DashBoardBody({
           commandPalette={commandPalette}
         />
 
-        <AuthorizedOr authorized={authorized} isLoading={isLoading}>
-          {children}
-        </AuthorizedOr>
+        {/* The only scrolling region of the page: breadcrumb and search stay
+            in place while the list scrolls. */}
+        <div className="flex-1 min-h-0 flex flex-col gap-1 overflow-y-auto scrollbar">
+          <AuthorizedOr authorized={authorized} isLoading={isLoading}>
+            {children}
+          </AuthorizedOr>
+        </div>
       </PageBody.Content>
     </PageBody>
   );

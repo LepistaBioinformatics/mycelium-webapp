@@ -5,7 +5,11 @@ import { cn } from "@/lib/utils";
 
 type Permission = components["schemas"]["Permission"];
 
-/** A read (green) / write (amber) permission chip */
+/**
+ * A read (green) / write (amber) permission mark: icon and label only, with no
+ * border or fill of its own, so it sits inside pills and rows without nesting
+ * a box in a box.
+ */
 export default function PermissionBadge({
   permission,
   className,
@@ -19,10 +23,10 @@ export default function PermissionBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide",
+        "inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wide",
         isWrite
-          ? "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
-          : "border-green-200 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-950/60 dark:text-green-200",
+          ? "text-amber-700 dark:text-amber-300"
+          : "text-green-700 dark:text-green-300",
         className
       )}
     >

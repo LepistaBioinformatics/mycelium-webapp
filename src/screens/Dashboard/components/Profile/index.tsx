@@ -38,6 +38,7 @@ import { accountsGet } from "@/services/rpc/beginners";
 import HoldToReveal from "@/components/ui/HoldToReveal";
 import Overview from "./Overview";
 import { ActiveTab, LEGACY_TABS } from "./active-tab";
+import TabPane from "@/components/ui/TabPane";
 
 type Profile = components["schemas"]["Profile"];
 type Account = components["schemas"]["Account"];
@@ -159,7 +160,7 @@ export default function Profile() {
 
   return (
     <>
-      <PageBody padding="md" height="fit">
+      <PageBody padding="md">
         <PageBody.Breadcrumb>
           <ControlPanelBreadcrumbItem />
           <PageBody.Breadcrumb.Item icon={RiDashboardFill}>
@@ -167,7 +168,7 @@ export default function Profile() {
           </PageBody.Breadcrumb.Item>
         </PageBody.Breadcrumb>
 
-        <PageBody.Content padding="md" container flex="col" gap={12}>
+        <PageBody.Content padding="md" container flex="col" gap={5}>
           <Section>
             <Section.Header>
               {isLoadingUser || isLoadingAccount ? (
@@ -239,7 +240,7 @@ export default function Profile() {
             </Section.Header>
           </Section>
 
-          <div className="flex flex-col sm:flex-row gap-0 w-full h-full">
+          <div className="flex flex-col sm:flex-row gap-0 w-full">
             <VerticalTabNav
               items={NAV_ITEMS}
               activeTab={activeTab}
@@ -248,7 +249,7 @@ export default function Profile() {
             />
 
             {/* Tab content */}
-            <div className="flex-1 min-w-0 pt-4 sm:pt-0 sm:pl-6">
+            <TabPane>
               {activeTab === ActiveTab.Overview && (
                 <Overview
                   profile={profile}
@@ -288,7 +289,7 @@ export default function Profile() {
               {activeTab === ActiveTab.RecentActivity && (
                 <RecentActivitySection />
               )}
-            </div>
+            </TabPane>
           </div>
         </PageBody.Content>
       </PageBody>

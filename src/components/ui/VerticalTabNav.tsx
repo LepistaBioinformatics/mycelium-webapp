@@ -47,7 +47,12 @@ export default function VerticalTabNav({
   };
 
   return (
-    <div className="relative sm:w-40 shrink-0">
+    // The page scrolls as a whole and the tabs stay in view: a bar stuck to
+    // the top on small screens (opaque, content passes under it), a rail
+    // stuck beside the content from `sm`. A rail taller than the screen
+    // scrolls on its own.
+    // (`sm:w-44`: the 10px the stable scrollbar gutter takes, on top of w-40.)
+    <div className="sticky top-0 z-10 shrink-0 bg-background sm:top-4 sm:w-44 sm:self-start sm:bg-transparent sm:max-h-[calc(100dvh-2rem)] sm:overflow-y-auto scrollbar">
       {/* Desktop left rail, mobile top bar */}
       <nav
         ref={(node) => {

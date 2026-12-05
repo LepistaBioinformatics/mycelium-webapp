@@ -15,6 +15,7 @@ import { isFederationUnavailable, PREFIX, usePeers } from "./shared";
 import Banner from "@/components/ui/Banner";
 import Typography from "@/components/ui/Typography";
 import TranslationsTab from "./TranslationsTab";
+import TabPane from "@/components/ui/TabPane";
 
 const TABS = ["peers", "links", "assertions", "translations"] as const;
 type Tab = (typeof TABS)[number];
@@ -56,7 +57,7 @@ export default function Federation() {
         </PageBody.Breadcrumb.Item>
       </PageBody.Breadcrumb>
 
-      <PageBody.Content padding="md" container flex="col" gap={12}>
+      <PageBody.Content padding="md" container flex="col" gap={5}>
         <AuthorizedOr
           authorized={profile?.isStaff}
           isLoading={isLoadingUser || isLoadingProfile}
@@ -70,7 +71,7 @@ export default function Federation() {
           )}
 
           {!unavailable && (
-          <div className="flex flex-col sm:flex-row gap-0 w-full h-full">
+          <div className="flex flex-col sm:flex-row gap-0 w-full">
             <VerticalTabNav
               items={NAV_ITEMS}
               activeTab={activeTab}
@@ -78,12 +79,12 @@ export default function Federation() {
               t={t}
             />
 
-            <div className="flex-1 min-w-0 pt-4 sm:pt-0 sm:pl-6">
+            <TabPane>
               {activeTab === "peers" && <PeersTab />}
               {activeTab === "links" && <LinksTab />}
               {activeTab === "assertions" && <AssertionsTab />}
               {activeTab === "translations" && <TranslationsTab />}
-            </div>
+            </TabPane>
           </div>
           )}
         </AuthorizedOr>

@@ -3,22 +3,34 @@
     "HomePage": {
       "hero": {
         "name": "Mycelium API Gateway",
-        "tagline": "API gateway seguro y extensible para aplicaciones modernas",
+        "tagline": "Una entrada segura a todo lo que necesitas.",
         "description": "Conecta. Protege. Escala. Un gateway de API resiliente y orgánico que conecta cientos de servicios con la velocidad y confiabilidad de una red neuronal."
       },
       "features": {
         "title": "¿Por qué Mycelium?",
-        "security": {
-          "title": "Seguridad primero",
-          "description": "Autenticación JWT, inicio de sesión alojado con código por correo y permisos granulares por función listos para usar."
-        },
-        "performance": {
-          "title": "Alto rendimiento",
-          "description": "Construido con Rust y Actix-Web — abstracciones de costo cero e I/O asíncrono para máximo rendimiento."
-        },
-        "extensibility": {
-          "title": "Extensible",
-          "description": "API JSON-RPC 2.0, webhooks y un SDK de Python para integrar con sus servicios downstream."
+        "lead": "¿Quién llama y qué puede hacer? Respondido una vez, antes de tu código.",
+        "gateway": "Gateway",
+        "steps": {
+          "request": {
+            "label": "Solicitud",
+            "title": "Llega una solicitud",
+            "description": "Un usuario o una aplicación llama a un servicio enviando solo su token."
+          },
+          "identity": {
+            "label": "Identidad",
+            "title": "Se identifica a quien llama",
+            "description": "El token se valida en el borde contra cualquiera de los múltiples proveedores de identidad y se resuelve en una única identidad."
+          },
+          "policy": {
+            "label": "Política",
+            "title": "Se decide el acceso",
+            "description": "RBAC en la ruta: tenant, cuenta y rol se comprueban antes de reenviar nada."
+          },
+          "service": {
+            "label": "Servicio",
+            "title": "El servicio solo hace su trabajo",
+            "description": "Recibe un perfil verificado y firmado y aplica FBAC: reduce ese contexto hasta el recurso en cuestión, sin código de autenticación propio."
+          }
         }
       },
       "footer": {
@@ -40,7 +52,11 @@
           "manage": "Gestionar",
           "telegramLinked": "Vinculado",
           "telegramNotLinked": "No vinculado",
-          "contactInfoFieldsFilled": "{{count}}/{{total}} campos completados"
+          "contactInfoFieldsFilled": "{{count}}/{{total}} campos completados",
+          "invitationsCount_one": "{{count}} pendiente",
+          "invitationsCount_other": "{{count}} pendientes",
+          "noInvitations": "Ninguna pendiente",
+          "recentActivity": "Tus últimos accesos"
         },
         "loggedInAs": {
           "prefix": "Usuario",
@@ -65,6 +81,14 @@
           },
           "phoneNumber": {
             "title": "Teléfono"
+          },
+          "country": {
+            "title": "País",
+            "placeholder": "Selecciona un país"
+          },
+          "address": {
+            "title": "Dirección",
+            "placeholder": "Calle, número, ciudad, código postal"
           },
           "jobTitle": {
             "title": "Cargo",
@@ -283,12 +307,26 @@
           "title": "Función atribuida a usted",
           "prefix": "Con papel"
         },
+        "accountType": {
+          "title": "Tipo",
+          "prefix": "Tipo",
+          "types": {
+            "system": "Sistema",
+            "subscription": "Suscripción",
+            "tenantManager": "Gerente del namespace",
+            "systemManager": "Gerente del sistema"
+          }
+        },
+        "createConnectionString": {
+          "title": "Crear cadena de conexión",
+          "prefix": "Crear",
+          "description": "Cree una cadena de conexión para la cuenta. Se usará para autenticar su cuenta de forma programática.",
+          "button": "Crear"
+        },
         "permission": {
           "title": "Permiso atribuido a usted",
           "prefix": "Puede"
-        },
-        "verified": "Verificado",
-        "pending": "Pendiente — acéptela"
+        }
       },
       "TelegramConfig": {
         "title": "Integración con Telegram",
@@ -428,6 +466,29 @@
           }
         },
         "AdvancedManagement": {
+          "journey": {
+            "title": "Configura este namespace",
+            "progress": "{{done}} de {{total}}",
+            "done": "Hecho",
+            "steps": {
+              "notifications": {
+                "title": "Configurar notificaciones",
+                "hint": "Correo de soporte e idioma de los mensajes"
+              },
+              "brand": {
+                "title": "Definir la marca",
+                "hint": "Logo y colores que ven sus usuarios"
+              },
+              "legal": {
+                "title": "Información legal",
+                "hint": "Razón social, identificación fiscal y país"
+              },
+              "management": {
+                "title": "Crear la cuenta de gestión",
+                "hint": "La cuenta que administra las demás"
+              }
+            }
+          },
           "title": "Gestión avanzada",
           "longDescription": "Puede administrar sus personas y configuraciones de NamePace aquí. Comience agregando propietarios y cuentas de administración para configurar NamePace, luego invite a usuarios adicionales según sea necesario. Todas las demás opciones de configuración están disponibles en la sección Configuración del espacio de nombres.",
           "breadcrumb": "Espacios de nombres",
@@ -562,6 +623,7 @@
             },
             "owners": {
               "title": "Propietarios",
+              "invite": "Invitar a un propietario",
               "description": "Los propietarios pueden administrar la información legal y la estructura organizativa del espacio de nombres, así como tener autonomía para invitar a gerentes y otros propietarios. Use el botón de registro para agregar propietarios.",
               "name": {
                 "title": "Nombre del propietario",
@@ -597,6 +659,7 @@
             "description": "Personalice el espacio de nombres con etiquetas, marcas y cuentas de suscripción.",
             "managers": {
               "title": "Gerentes del espacio de nombres",
+              "invite": "Invitar a un gerente",
               "description": "Los gerentes administrarán etiquetas, marcas y cuentas de suscripción del espacio de nombres. Use el botón de registro para agregar gerentes.",
               "createManagementAccount": "Crear cuenta de gestión",
               "createManagementAccountDescription": "Debe completar esta acción antes de invitar a los gerentes a NamePace.",
@@ -620,6 +683,7 @@
                 "primaryColor": "Color primario",
                 "secondaryColor": "Color secundario",
                 "accentColor": "Color de acento",
+                "pickColor": "Elegir {{color}}",
                 "invalidHex": "Ingresa un color hexadecimal válido (ej: #9260C4)",
                 "headingFontFamily": "Fuente de título",
                 "bodyFontFamily": "Fuente de texto",
@@ -672,7 +736,6 @@
             }
           },
           "unverified": {
-            "label": "No verificado",
             "title": "La persona invitada aún no confirmó esta invitación"
           }
         },
@@ -1428,6 +1491,14 @@
         "title": "Actualizado por",
         "prefix": "Actualizado por"
       }
+    },
+    "LanguageMenu": {
+      "label": "Idioma"
+    },
+    "RolePill": {
+      "verified": "Verificado",
+      "pending": "Pendiente",
+      "acceptInvitation": "Aceptar esta invitación"
     },
     "Skeleton": {
       "loading": "Cargando…"

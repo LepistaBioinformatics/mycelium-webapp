@@ -94,7 +94,7 @@ export default function Accounts({ restrictAccountTypeTo }: Props) {
   }, [hasAdminPrivileges, tenantId]);
 
   return (
-    <div className="p-1 sm:p-5">
+    <div className="flex-1 min-h-0 flex flex-col p-1 sm:p-5">
       <PaginatedAccounts
         deferred={!isListRequested}
         tenantId={tenantId ?? ""}

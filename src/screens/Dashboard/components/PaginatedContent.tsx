@@ -23,7 +23,7 @@ export default function PaginatedContent({
   if (isLoading) return <Skeleton.ListRows />;
 
   return (
-    <div id="PaginatedContent" className="flex flex-col gap-4 w-full mb-24">
+    <div id="PaginatedContent" className="flex flex-col gap-4 w-full pb-8">
       {children}
 
       <LoadMore

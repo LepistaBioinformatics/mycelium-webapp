@@ -1,4 +1,4 @@
-import { GoGear } from "react-icons/go";
+import { Share2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import Card from "@/components/ui/Card";
 import Typography from "@/components/ui/Typography";
@@ -106,26 +106,34 @@ export default function ManagersCard({ tenant, mutateTenantStatus }: Props) {
           <div className="flex flex-col gap-2">
             <Typography as="h6">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span>
-                    {t(
-                      "screens.Dashboard.Tenants.AdvancedManagement.customization.managers.title"
-                    )}
-                  </span>
-                  <GoGear
-                    title="Register tenant owner"
-                    className="cursor-pointer opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 text-brand-violet-500 dark:text-brand-violet-400"
-                    onClick={() => setIsGuestToAccountModalOpen(true)}
-                  />
-                </div>
+                <span>
+                  {t(
+                    "screens.Dashboard.Tenants.AdvancedManagement.customization.managers.title"
+                  )}
+                </span>
 
-                <IoReload
-                  className="hidden group-hover:block text-brand-violet-500 dark:text-brand-violet-400 cursor-pointer"
-                  style={{
-                    animation: isReloading ? "spin 1s linear infinite" : "none",
-                  }}
-                  onClick={handleReload}
-                />
+                <div className="flex items-center gap-2">
+                  <IoReload
+                    className="hidden group-hover:block text-brand-violet-500 dark:text-brand-violet-400 cursor-pointer"
+                    style={{
+                      animation: isReloading ? "spin 1s linear infinite" : "none",
+                    }}
+                    onClick={handleReload}
+                  />
+                  <button
+                    type="button"
+                    title={t(
+                      "screens.Dashboard.Tenants.AdvancedManagement.customization.managers.invite"
+                    )}
+                    aria-label={t(
+                      "screens.Dashboard.Tenants.AdvancedManagement.customization.managers.invite"
+                    )}
+                    onClick={() => setIsGuestToAccountModalOpen(true)}
+                    className="rounded-md p-1 text-primary dark:text-brand-300 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 transition-[opacity,background-color] duration-300 hover:bg-muted outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  >
+                    <Share2 className="size-4" />
+                  </button>
+                </div>
               </div>
             </Typography>
 

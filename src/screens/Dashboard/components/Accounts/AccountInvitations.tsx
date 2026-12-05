@@ -12,12 +12,12 @@ import {
 import { useMemo } from "react";
 import useSWR from "swr";
 import formatEmail from "@/functions/format-email";
-import PermissionBadge from "@/components/ui/PermissionBadge";
+import RolePill, { VerificationState } from "@/components/ui/RolePill";
 import LoadMore from "@/components/ui/LoadMore";
 import SearchBar from "@/components/ui/SearchBar";
 import PaginatedRecords from "@/types/PaginatedRecords";
 import { useTranslation } from "react-i18next";
-import { CalendarClock, Mail, ShieldQuestion, Trash2 } from "lucide-react";
+import { CalendarClock, Mail, Trash2 } from "lucide-react";
 
 // The gateway's `guests.listGuestOnSubscriptionAccount` RPC method only
 // accepts `pageSize`/`skip` — no email/search filter (verified against
@@ -201,15 +201,16 @@ function InvitationItem({
           <span className="truncate font-medium text-foreground">
             {formatEmail(invitation.email)}
           </span>
-          {!invitation.wasVerified && (
-            <span
-              title={t(`${PREFIX}.unverified.title`)}
-              className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
-            >
-              <ShieldQuestion className="size-3.5" />
-              {t(`${PREFIX}.unverified.label`)}
-            </span>
-          )}
+          <span
+            title={
+              invitation.wasVerified
+                ? undefined
+                : t(`${PREFIX}.unverified.title`)
+            }
+            className="text-xs"
+          >
+            <VerificationState verified={invitation.wasVerified} />
+          </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted-foreground">
@@ -282,9 +283,9 @@ function InvitationRole({
   if (!invitationRecord) return <Skeleton className="w-32" />;
 
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2 py-0.5">
-      <span className="text-foreground">{invitationRecord.name}</span>
-      <PermissionBadge permission={invitationRecord.permission} />
-    </span>
+    <RolePill
+      role={invitationRecord.name}
+      permission={invitationRecord.permission}
+    />
   );
 }

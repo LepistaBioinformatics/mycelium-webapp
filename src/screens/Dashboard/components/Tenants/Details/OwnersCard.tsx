@@ -1,5 +1,5 @@
 import { FaRegTrashAlt } from "react-icons/fa";
-import { GoGear } from "react-icons/go";
+import { Share2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import Card from "@/components/ui/Card";
 import Typography from "@/components/ui/Typography";
@@ -82,17 +82,25 @@ export default function OwnersCard({ tenant, mutateTenantStatus }: Props) {
         <Card.Header>
           <div className="flex flex-col gap-2">
             <Typography as="h5">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center justify-between gap-2">
                 <span>
                   {t(
                     "screens.Dashboard.Tenants.AdvancedManagement.legalSettingsAndPeople.owners.title"
                   )}
                 </span>
-                <GoGear
-                  title="Register tenant owner"
-                  className="cursor-pointer opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 text-brand-violet-500 dark:text-brand-violet-400"
+                <button
+                  type="button"
+                  title={t(
+                    "screens.Dashboard.Tenants.AdvancedManagement.legalSettingsAndPeople.owners.invite"
+                  )}
+                  aria-label={t(
+                    "screens.Dashboard.Tenants.AdvancedManagement.legalSettingsAndPeople.owners.invite"
+                  )}
                   onClick={() => setIsGuestOwnerModalOpen(true)}
-                />
+                  className="rounded-md p-1 text-primary dark:text-brand-300 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 transition-[opacity,background-color] duration-300 hover:bg-muted outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                >
+                  <Share2 className="size-4" />
+                </button>
               </div>
             </Typography>
 

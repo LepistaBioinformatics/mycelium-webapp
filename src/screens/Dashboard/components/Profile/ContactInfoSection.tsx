@@ -11,18 +11,23 @@ import {
   metaUpdate,
 } from "@/services/rpc/beginners";
 import { setNotification } from "@/states/notification.state";
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useMemo, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useDispatch } from "react-redux";
 import useSWR from "swr";
 import { fieldStyles } from "@/components/ui/field-styles";
+import PhoneInput from "@/components/ui/PhoneInput";
+import { Select } from "@/components/ui/Input";
+import { countryOptions, maskPhone, phoneCountry } from "@/functions/phone";
 
 type Account = components["schemas"]["Account"];
 
 interface ContactInfoFormValues {
   fullName: string;
+  country: string;
   phoneNumber: string;
+  address: string;
   jobTitle: string;
 }
 
@@ -30,7 +35,11 @@ const META_FIELD_KEYS: Record<
   Exclude<keyof ContactInfoFormValues, "fullName">,
   string
 > = {
+  // The gateway has no dedicated keys for these two; `custom:` is its escape
+  // hatch for meta it does not model.
+  country: "custom:country",
   phoneNumber: "phone_number",
+  address: "custom:address",
   jobTitle: "job_title",
 };
 
@@ -41,7 +50,7 @@ const LABEL =
   "text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wide";
 
 export default function ContactInfoSection() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const { getAccessTokenSilently } = useProfile();
   const [isSaving, setIsSaving] = useState(false);
@@ -54,13 +63,22 @@ export default function ContactInfoSection() {
 
   const meta = (account?.meta ?? {}) as Record<string, string>;
 
-  const { register, handleSubmit, reset } = useForm<ContactInfoFormValues>({
-    defaultValues: {
-      fullName: "",
-      phoneNumber: "",
-      jobTitle: "",
-    },
-  });
+  const { register, control, handleSubmit, reset, watch, getValues, setValue } =
+    useForm<ContactInfoFormValues>({
+      defaultValues: {
+        fullName: "",
+        country: "",
+        phoneNumber: "",
+        address: "",
+        jobTitle: "",
+      },
+    });
+
+  const country = watch("country");
+  const countries = useMemo(
+    () => countryOptions(i18n.language),
+    [i18n.language]
+  );
 
   // `account` arrives asynchronously from SWR after mount, so the RHF
   // lazy-initializer can't seed these defaults — reset() once data lands.
@@ -68,7 +86,9 @@ export default function ContactInfoSection() {
     if (!account) return;
     reset({
       fullName: account.name ?? "",
+      country: meta[META_FIELD_KEYS.country] ?? "",
       phoneNumber: meta[META_FIELD_KEYS.phoneNumber] ?? "",
+      address: meta[META_FIELD_KEYS.address] ?? "",
       jobTitle: meta[META_FIELD_KEYS.jobTitle] ?? "",
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -79,18 +99,26 @@ export default function ContactInfoSection() {
 
     setIsSaving(true);
 
-    const metaResults = await Promise.allSettled(
-      (Object.keys(META_FIELD_KEYS) as (keyof typeof META_FIELD_KEYS)[])
-        .filter((field) => values[field] !== "")
-        .map((field) => {
-          const key = META_FIELD_KEYS[field];
-          const value = values[field];
+    // One at a time: each call rewrites the whole meta object, so parallel
+    // calls would overwrite each other.
+    const metaResults: PromiseSettledResult<unknown>[] = [];
 
-          return key in meta
+    for (const field of Object.keys(
+      META_FIELD_KEYS
+    ) as (keyof typeof META_FIELD_KEYS)[]) {
+      const key = META_FIELD_KEYS[field];
+      const value = values[field];
+
+      if (value === "" || value === (meta[key] ?? "")) continue;
+
+      metaResults.push(
+        ...(await Promise.allSettled([
+          key in meta
             ? metaUpdate({ key, value }, getAccessTokenSilently)
-            : metaCreate({ key, value }, getAccessTokenSilently);
-        })
-    );
+            : metaCreate({ key, value }, getAccessTokenSilently),
+        ]))
+      );
+    }
 
     const nameResult =
       values.fullName !== "" && values.fullName !== account.name
@@ -155,16 +183,63 @@ export default function ContactInfoSection() {
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className={LABEL}>{t(`${BASE}.phoneNumber.title`)}</label>
-              <input
-                {...register("phoneNumber")}
-                className={INPUT}
-                placeholder="+1 555 000 0000"
-                type="tel"
-              />
+              <label className={LABEL} htmlFor="contact-country">
+                {t(`${BASE}.country.title`)}
+              </label>
+              <Select
+                id="contact-country"
+                autoComplete="country"
+                {...register("country", {
+                  // A number already typed follows the newly chosen country
+                  onChange: (event) =>
+                    setValue(
+                      "phoneNumber",
+                      maskPhone(
+                        getValues("phoneNumber"),
+                        phoneCountry(event.target.value, i18n.language)
+                      ),
+                      { shouldDirty: true }
+                    ),
+                })}
+              >
+                <option value="">{t(`${BASE}.country.placeholder`)}</option>
+                {countries.map(({ code, name }) => (
+                  <option key={code} value={code}>
+                    {name}
+                  </option>
+                ))}
+              </Select>
             </div>
 
             <div className="flex flex-col gap-1">
+              <label className={LABEL}>{t(`${BASE}.phoneNumber.title`)}</label>
+              <Controller
+                name="phoneNumber"
+                control={control}
+                render={({ field }) => (
+                  <PhoneInput
+                    name={field.name}
+                    country={country}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                  />
+                )}
+              />
+            </div>
+
+            <div className="flex flex-col gap-1 sm:col-span-2">
+              <label className={LABEL}>{t(`${BASE}.address.title`)}</label>
+              <input
+                {...register("address")}
+                className={INPUT}
+                placeholder={t(`${BASE}.address.placeholder`)}
+                autoComplete="street-address"
+                type="text"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1 sm:col-span-2">
               <label className={LABEL}>{t(`${BASE}.jobTitle.title`)}</label>
               <input
                 {...register("jobTitle")}

@@ -6,7 +6,7 @@ import PageBody from "@/components/ui/PageBody";
 import useProfile from "@/hooks/use-profile";
 import { MycPermission } from "@/types/MyceliumPermission";
 import { MycRole } from "@/types/MyceliumRole";
-import { useMemo, useState } from "react";
+import { ReactNode, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import ControlPanelBreadcrumbItem from "../../ControlPanelBreadcrumbItem";
 import { SlOrganization } from "react-icons/sl";
@@ -50,6 +50,10 @@ import Overview from "./Overview";
 import { ActiveTab } from "./active-tab";
 import { useEffect } from "react";
 import { withBasePath } from "@/functions/with-base-path";
+import TabPane from "@/components/ui/TabPane";
+import SetupJourney from "./SetupJourney";
+import TenantMark, { TenantColors } from "@/components/ui/TenantMark";
+import { tenantBrand } from "@/functions/tenant-brand";
 
 interface NavItem {
   tab: ActiveTab;
@@ -249,8 +253,11 @@ export default function AdvancedManagement() {
     return null;
   }, [tenantStatus]);
 
-  const BasePage = ({ children }: BaseProps) => (
-    <PageBody padding="md" height="fit">
+  // A plain function, not a component: a component declared in here would be
+  // a new type on every render, remounting the page (and resetting the tab
+  // pane's scroll position) each time.
+  const basePage = (children: ReactNode) => (
+    <PageBody padding="md">
       <PageBody.Breadcrumb>
         <ControlPanelBreadcrumbItem />
         <PageBody.Breadcrumb.Item
@@ -269,7 +276,7 @@ export default function AdvancedManagement() {
         )}
       </PageBody.Breadcrumb>
 
-      <PageBody.Content padding="md" container flex="col" gap={12}>
+      <PageBody.Content padding="md" container flex="col" gap={5}>
         <AuthorizedOr
           authorized={hasEnoughPermissions}
           isLoading={isLoadingUser || isLoadingProfile}
@@ -282,20 +289,20 @@ export default function AdvancedManagement() {
 
   if (isLoadingTenantStatus) {
     return (
-      <BasePage>
+      basePage(<>
         <Skeleton.Header lines={3} />
         <Skeleton.Fields count={4} columns={2} />
-      </BasePage>
+      </>)
     );
   }
 
   if (tenantStatusError) {
-    return <BasePage>Error: {tenantStatusError.message}</BasePage>;
+    return basePage(<>Error: {tenantStatusError.message}</>);
   }
 
   if (tenantStatus === "deleted" || tenantStatus === "unknown") {
     return (
-      <BasePage>
+      basePage(<>
         <div className="flex flex-col items-center gap-12 h-[70vh] justify-center">
           <Typography as="h1" decoration="smooth" center margin="auto">
             Sorry! This tenant was deleted or not exists
@@ -309,13 +316,13 @@ export default function AdvancedManagement() {
             height={300}
           />
         </div>
-      </BasePage>
+      </>)
     );
   }
 
   if (tenantStatus === "unauthorized") {
     return (
-      <BasePage>
+      basePage(<>
         <div className="flex flex-col items-center gap-12 h-[70vh] justify-center">
           <Typography as="h1" decoration="smooth" center margin="auto">
             You are not authorized to access this tenant
@@ -329,15 +336,23 @@ export default function AdvancedManagement() {
             height={300}
           />
         </div>
-      </BasePage>
+      </>)
     );
   }
 
   return (
     <>
-      <BasePage>
+      {basePage(<>
         <Section gap="fixed">
           <Section.Header>
+            <div className="flex w-full flex-col gap-4">
+            <TenantColors brand={tenantBrand(activeTenant)} className="w-24" />
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+            <TenantMark
+              name={activeTenant?.name}
+              brand={tenantBrand(activeTenant)}
+              size="lg"
+            />
             <IntroSection
               prefix={t(
                 "screens.Dashboard.Tenants.AdvancedManagement.name.prefix"
@@ -385,6 +400,8 @@ export default function AdvancedManagement() {
                 </IntroSection.Item>
               )}
             </IntroSection>
+            </div>
+            </div>
           </Section.Header>
 
           <Section.Body>
@@ -402,11 +419,18 @@ export default function AdvancedManagement() {
                 className="size-4 transition-transform group-hover/link:translate-x-0.5"
               />
             </Link>
+
+            {activeTenant && (
+              <SetupJourney
+                tenant={activeTenant}
+                onNavigate={(tab) => setSearchParams({ tab })}
+              />
+            )}
           </Section.Body>
         </Section>
 
         {activeTenant && (
-          <div className="flex flex-col sm:flex-row gap-0 w-full h-full">
+          <div className="flex flex-col sm:flex-row gap-0 w-full">
             <VerticalTabNav
               items={NAV_ITEMS}
               activeTab={activeTab}
@@ -415,7 +439,7 @@ export default function AdvancedManagement() {
             />
 
             {/* Tab content */}
-            <div className="flex-1 min-w-0 pt-4 sm:pt-0 sm:pl-6">
+            <TabPane>
               {activeTab === ActiveTab.Overview && (
                 <Overview
                   tenant={activeTenant}
@@ -601,10 +625,10 @@ export default function AdvancedManagement() {
                   </Card.Body>
                 </Card>
               )}
-            </div>
+            </TabPane>
           </div>
         )}
-      </BasePage>
+      </>)}
 
       <CreateConnectionStringModal
         isOpen={isCreateConnectionStringModalOpen}

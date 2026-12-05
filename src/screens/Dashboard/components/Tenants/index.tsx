@@ -23,6 +23,8 @@ import { Link, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { MycRole } from "@/types/MyceliumRole";
 import { MycPermission } from "@/types/MyceliumPermission";
+import TenantMark from "@/components/ui/TenantMark";
+import { tenantBrand } from "@/functions/tenant-brand";
 
 type Tenant = components["schemas"]["Tenant"];
 
@@ -151,9 +153,11 @@ export default function Tenants() {
               {/* The whole row opens the tenant; the name is the keyboard
                   target, the star and copy buttons keep their own action. */}
               <div
-                className="flex flex-col gap-1 cursor-pointer"
+                className="flex items-start gap-3 cursor-pointer"
                 onClick={() => navigate(`/dashboard/tenants/${tenant.id}`)}
               >
+                <TenantMark name={tenant.name} brand={tenantBrand(tenant)} />
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <div className="flex justify-between items-start gap-3 group">
                   <Typography as="h3" highlight>
                     <Link
@@ -179,6 +183,7 @@ export default function Tenants() {
                   </div>
                 </div>
                 <Typography as="span">{tenant?.description}</Typography>
+                </div>
               </div>
             </ListItem>
           ))}
