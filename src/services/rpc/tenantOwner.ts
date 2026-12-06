@@ -105,3 +105,21 @@ export function ownerRevoke(
     getToken
   );
 }
+
+export interface TelegramSetConfigParams {
+  tenantId: string;
+  botToken: string;
+  webhookSecret: string;
+}
+
+/** Stores the namespace's Telegram bot credentials (encrypted by the gateway) */
+export function telegramSetConfig(
+  params: TelegramSetConfigParams,
+  getToken: () => Promise<string>
+): Promise<null> {
+  return rpcCall<TelegramSetConfigParams, null>(
+    "tenantOwner.telegram.setConfig",
+    params,
+    getToken
+  );
+}

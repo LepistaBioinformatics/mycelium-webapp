@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { metaCreateAll } from "./tenantOwner";
+import { metaCreateAll, telegramSetConfig } from "./tenantOwner";
 
 const getToken = vi.fn().mockResolvedValue("test-token");
 
@@ -87,5 +87,25 @@ describe("metaCreateAll", () => {
 
     expect(failed).toBe(1);
     expect(fetch).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("telegramSetConfig", () => {
+  it("sends the bot credentials with the tenant in the params", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(
+      reply({ jsonrpc: "2.0", id: 1, result: null })
+    );
+
+    const params = {
+      tenantId: "tenant-01",
+      botToken: "bot-token",
+      webhookSecret: "webhook-secret",
+    };
+
+    await telegramSetConfig(params, getToken);
+
+    const body = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body));
+    expect(body.method).toBe("tenantOwner.telegram.setConfig");
+    expect(body.params).toEqual(params);
   });
 });

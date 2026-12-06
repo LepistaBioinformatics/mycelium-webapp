@@ -170,13 +170,12 @@ Both RPC methods require `tenantId`; without a selected namespace the modal repo
 | `/health`, `/app-config`, `/error-codes` | Public; `/_adm/rpc` requires a bearer token |
 | `/_adm/hosted-login/token` | Token exchange happens before there is a token |
 
-### Blocked on the gateway
+### Telegram (needs the gateway of `feat/telegram-rpc` or newer)
 
-The gateway has no RPC method for these; they stay REST in `services/telegram/index.ts`
-until it does.
+| REST | HTTP | RPC method | Where |
+|---|---|---|---|
+| `/_adm/tenant-owner/telegram/config` | POST | `tenantOwner.telegram.setConfig` | `TelegramConfigCard` |
+| `/_adm/auth/telegram/link` | DELETE | `beginners.telegram.unlink` | `TelegramIdentitySection` |
 
-| REST | HTTP |
-|---|---|
-| `/_adm/tenant-owner/telegram/config` | POST |
-| `/_adm/auth/telegram/link` | POST |
-| `/_adm/auth/telegram/link` | DELETE |
+`services/telegram/index.ts` is removed. Its `linkTelegram` had no caller (linking happens in
+the Mini App); the gateway offers `beginners.telegram.link` for when one exists.

@@ -4,7 +4,7 @@ import Button from "@/components/ui/Button";
 import useProfile from "@/hooks/use-profile";
 import { MYCELIUM_API_URL } from "@/services/openapi/mycelium-api";
 import { components } from "@/services/openapi/mycelium-schema";
-import { setTelegramConfig } from "@/services/telegram";
+import { telegramSetConfig } from "@/services/rpc/tenantOwner";
 import { setNotification } from "@/states/notification.state";
 import { MycPermission } from "@/types/MyceliumPermission";
 import { MycRole } from "@/types/MyceliumRole";
@@ -66,9 +66,12 @@ export default function TelegramConfigCard({ tenant }: Props) {
     setIsSaving(true);
 
     try {
-      await setTelegramConfig(
-        { botToken: values.botToken, webhookSecret: values.webhookSecret },
-        tenant.id,
+      await telegramSetConfig(
+        {
+          tenantId: tenant.id,
+          botToken: values.botToken,
+          webhookSecret: values.webhookSecret,
+        },
         getAccessTokenSilently,
       );
 

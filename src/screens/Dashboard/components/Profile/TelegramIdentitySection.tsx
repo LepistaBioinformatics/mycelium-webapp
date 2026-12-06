@@ -3,7 +3,7 @@ import Typography from "@/components/ui/Typography";
 import Button from "@/components/ui/Button";
 import useProfile from "@/hooks/use-profile";
 import { components } from "@/services/openapi/mycelium-schema";
-import { unlinkTelegram } from "@/services/telegram";
+import { telegramUnlink } from "@/services/rpc/beginners";
 import { setNotification } from "@/states/notification.state";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -44,7 +44,7 @@ export default function TelegramIdentitySection({ profile }: Props) {
     setIsUnlinking(true);
 
     try {
-      await unlinkTelegram(getAccessTokenSilently);
+      await telegramUnlink(getAccessTokenSilently);
 
       dispatch(
         setNotification({ type: "success", notification: t(`${BASE}.unlinked`) }),
