@@ -874,6 +874,7 @@
           }
         },
         "AccountModal": {
+          "tenantRequired": "Select a namespace before saving this account.",
           "createAccount": "Create Account",
           "editAccount": "Edit account",
           "create": "Create",

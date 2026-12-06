@@ -820,6 +820,7 @@
           }
         },
         "AccountModal": {
+          "tenantRequired": "Selecione um namespace antes de salvar esta conta.",
           "createAccount": "Criar conta",
           "editAccount": "Editar conta",
           "create": "Criar",
