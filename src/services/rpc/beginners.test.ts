@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   loginActivityList,
   profileGet,
+  telegramUnlink,
   tenantsGetPublicInfo,
   tokensCreate,
 } from "./beginners";
@@ -108,5 +109,18 @@ describe("loginActivityList", () => {
     vi.mocked(fetch).mockResolvedValueOnce(rpcOk(null));
 
     expect(await loginActivityList({}, getToken)).toBeNull();
+  });
+});
+
+describe("telegramUnlink", () => {
+  it("calls beginners.telegram.unlink", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(rpcOk(null));
+
+    await telegramUnlink(getToken);
+
+    const [, init] = vi.mocked(fetch).mock.calls[0] as [string, RequestInit];
+    expect(JSON.parse(init.body as string).method).toBe(
+      "beginners.telegram.unlink"
+    );
   });
 });

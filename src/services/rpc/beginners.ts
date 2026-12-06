@@ -281,3 +281,16 @@ export function loginActivityList(
     PaginatedRecords<LoginActivityEntry> | null
   >("beginners.loginActivity.list", params, getToken);
 }
+
+// ---------------------------------------------------------------------------
+// Telegram
+// ---------------------------------------------------------------------------
+
+/** Removes the Telegram identity from the caller's own account */
+export function telegramUnlink(getToken: () => Promise<string>): Promise<null> {
+  return rpcCall<Record<string, never>, null>(
+    "beginners.telegram.unlink",
+    {},
+    getToken
+  );
+}
