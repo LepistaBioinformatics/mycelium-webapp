@@ -3,18 +3,21 @@ import Button from "@/components/ui/Button";
 import FormField from "@/components/ui/FomField";
 import Modal from "@/components/ui/Modal";
 import Typography from "@/components/ui/Typography";
-import { TENANT_ID_HEADER } from "@/constants/http-headers";
 import useProfile from "@/hooks/use-profile";
 import useSuspenseError from "@/hooks/use-suspense-error";
-import { buildPath } from "@/services/openapi/mycelium-api";
 import { components } from "@/services/openapi/mycelium-schema";
 import { accountsCreateSystemAccount } from "@/services/rpc/managers";
-import { accountsCreateSubscriptionAccount } from "@/services/rpc/subscriptionsManager";
+import {
+  accountsCreateRoleAssociatedAccount,
+  accountsCreateSubscriptionAccount,
+  accountsUpdateNameAndFlags,
+} from "@/services/rpc/subscriptionsManager";
+import { describeError } from "@/functions/describe-error";
 import { RootState } from "@/states/store";
 import { MycPermission } from "@/types/MyceliumPermission";
 import { MycRole } from "@/types/MyceliumRole";
 import { TextInput } from "@/components/ui/Input";
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
@@ -55,7 +58,7 @@ export default function AccountModal({
 }: AccountModalProps) {
   const { t } = useTranslation();
 
-  const { parseHttpError } = useSuspenseError();
+  const { dispatchError } = useSuspenseError();
 
   const { hasAdminPrivileges, getAccessTokenSilently } = useProfile({
     roles: [MycRole.SubscriptionsManager],
@@ -95,44 +98,12 @@ export default function AccountModal({
     onClose();
   };
 
-  const buildManagerBaseUrl = useCallback(() => {
-    if (account) {
-      return {
-        baseUrl: buildPath(
-          "/_adm/subscriptions-manager/accounts/{account_id}",
-          {
-            path: { account_id: accountId ?? "" },
-          }
-        ),
-        method: "PATCH",
-      };
-    }
-
-    if (scope === "roleAssociated") {
-      return {
-        baseUrl: buildPath(
-          "/_adm/subscriptions-manager/accounts/role-associated"
-        ),
-        method: "POST",
-      };
-    }
-
-    return null;
-  }, [account, accountId, scope]);
-
   const onSubmit: SubmitHandler<Inputs> = async ({
     name,
     roleName,
     roleDescription,
   }) => {
     setIsLoading(true);
-
-    const token = await getAccessTokenSilently();
-
-    if (!token) {
-      setIsLoading(false);
-      return;
-    }
 
     // Subscriptions-manager POST branch: use RPC
     if (scope === "subscription" && !account && tenantInfo?.id) {
@@ -164,39 +135,45 @@ export default function AccountModal({
       return;
     }
 
-    // PATCH and roleAssociated branches: use REST
-    const urlResult = buildManagerBaseUrl();
-    if (!urlResult) {
+    // Renaming an account and creating a role-associated one are both scoped
+    // to the namespace currently selected.
+    const tenantId = tenantInfo?.id;
+
+    if (!tenantId) {
+      dispatchError(t("screens.Dashboard.Accounts.AccountModal.tenantRequired"));
       setIsLoading(false);
       return;
     }
 
-    const { baseUrl, method } = urlResult;
+    try {
+      if (account) {
+        const id = accountId ?? account.id;
+        if (!id) return;
 
-    const response = await fetch(baseUrl, {
-      method,
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-        [TENANT_ID_HEADER]: tenantInfo?.id ?? "",
-      },
-      body: JSON.stringify({
-        name,
-        accountName: name,
-        actor: systemAccountType,
-        roleName,
-        roleDescription,
-      }),
-    });
+        await accountsUpdateNameAndFlags(
+          { tenantId, accountId: id, name },
+          getAccessTokenSilently
+        );
+      } else if (scope === "roleAssociated") {
+        await accountsCreateRoleAssociatedAccount(
+          {
+            tenantId,
+            accountName: name,
+            roleName: roleName ?? "",
+            roleDescription: roleDescription ?? "",
+          },
+          getAccessTokenSilently
+        );
+      } else {
+        return;
+      }
 
-    if (!response.ok) {
-      parseHttpError(response);
+      handleLocalSuccess();
+    } catch (err) {
+      dispatchError(describeError(err));
+    } finally {
       setIsLoading(false);
-      return;
     }
-
-    handleLocalSuccess();
-    setIsLoading(false);
   };
 
   const handleCreateSystemAccount = (accountType: SystemAccountTypes) => {

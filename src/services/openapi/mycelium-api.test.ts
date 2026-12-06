@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-import { buildPath, resolveApiUrl } from "./mycelium-api";
+import { resolveApiUrl } from "./mycelium-api";
 
 describe("resolveApiUrl", () => {
   it("is empty when unset, so API calls stay on the page's origin", () => {
@@ -16,15 +16,5 @@ describe("resolveApiUrl", () => {
     expect(resolveApiUrl("https://myc-01.example.com/v8")).toBe(
       "https://myc-01.example.com/v8"
     );
-  });
-});
-
-describe("buildPath", () => {
-  it("builds an absolute URL with path and query params", () => {
-    const url = buildPath("/_adm/beginners/profile", {
-      query: { withUrl: "true" },
-    });
-
-    expect(url).toBe("http://test-api/_adm/beginners/profile?withUrl=true");
   });
 });

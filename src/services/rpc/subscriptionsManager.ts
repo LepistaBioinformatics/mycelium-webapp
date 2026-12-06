@@ -118,6 +118,45 @@ export function accountsCreateSubscriptionAccount(
   );
 }
 
+export interface AccountsCreateRoleAssociatedAccountParams {
+  tenantId: string;
+  accountName: string;
+  roleName: string;
+  roleDescription: string;
+}
+
+export function accountsCreateRoleAssociatedAccount(
+  params: AccountsCreateRoleAssociatedAccountParams,
+  getToken: () => Promise<string>
+): Promise<Account> {
+  return rpcCall<AccountsCreateRoleAssociatedAccountParams, Account>(
+    "subscriptionsManager.accounts.createRoleAssociatedAccount",
+    params,
+    getToken
+  );
+}
+
+export interface AccountsUpdateNameAndFlagsParams {
+  tenantId: string;
+  accountId: string;
+  name?: string;
+  isActive?: boolean;
+  isChecked?: boolean;
+  isArchived?: boolean;
+  isSystemAccount?: boolean;
+}
+
+export function accountsUpdateNameAndFlags(
+  params: AccountsUpdateNameAndFlagsParams,
+  getToken: () => Promise<string>
+): Promise<Account> {
+  return rpcCall<AccountsUpdateNameAndFlagsParams, Account>(
+    "subscriptionsManager.accounts.updateNameAndFlags",
+    params,
+    getToken
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Guest roles
 // ---------------------------------------------------------------------------

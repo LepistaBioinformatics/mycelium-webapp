@@ -141,3 +141,42 @@ Their REST calls remain unchanged until concern H2 is resolved.
 - `src/hooks/use-profile.tsx` — profile REST call deferred (H2)
 - `src/states/profile.state.tsx` — contains useSWR-in-thunk (H2)
 - `src/services/openapi/` — keep the existing OpenAPI types; RPC results reuse them
+
+---
+
+## Completion pass (2026-12-05)
+
+Goal: no authenticated gateway call in the webapp goes through REST.
+
+### Migrated
+
+| REST | HTTP | RPC method | Where |
+|---|---|---|---|
+| `/_adm/subscriptions-manager/accounts/{id}` | PATCH | `subscriptionsManager.accounts.updateNameAndFlags` | `AccountModal` (rename) |
+| `/_adm/subscriptions-manager/accounts/role-associated` | POST | `subscriptionsManager.accounts.createRoleAssociatedAccount` | `AccountModal` |
+
+Both RPC methods require `tenantId`; without a selected namespace the modal reports
+`AccountModal.tenantRequired` instead of calling the gateway.
+
+### Removed
+
+- `customUrl` REST fallback of `use-tenant-details` (no caller).
+- `buildPath` (`services/openapi/mycelium-api.ts`) and `constants/http-headers.ts`: no caller left.
+
+### Stays REST
+
+| Endpoint | Reason |
+|---|---|
+| `/health`, `/app-config`, `/error-codes` | Public; `/_adm/rpc` requires a bearer token |
+| `/_adm/hosted-login/token` | Token exchange happens before there is a token |
+
+### Blocked on the gateway
+
+The gateway has no RPC method for these; they stay REST in `services/telegram/index.ts`
+until it does.
+
+| REST | HTTP |
+|---|---|
+| `/_adm/tenant-owner/telegram/config` | POST |
+| `/_adm/auth/telegram/link` | POST |
+| `/_adm/auth/telegram/link` | DELETE |

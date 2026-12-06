@@ -1,5 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { accountsListMerged } from "./subscriptionsManager";
+import {
+  accountsCreateRoleAssociatedAccount,
+  accountsListMerged,
+  accountsUpdateNameAndFlags,
+} from "./subscriptionsManager";
 
 const getToken = vi.fn().mockResolvedValue("test-token");
 
@@ -48,5 +52,59 @@ describe("accountsListMerged", () => {
 
     expect(page.count).toBe(1);
     expect(page.records.map((record) => record.id)).toEqual(["a-01"]);
+  });
+});
+
+describe("account writes", () => {
+  const sentBody = () =>
+    JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body));
+
+  const reply = (result: unknown) =>
+    new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+
+  it("renames an account through updateNameAndFlags", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(reply({ id: "a-01" }));
+
+    await accountsUpdateNameAndFlags(
+      { tenantId: "tenant-01", accountId: "a-01", name: "service-01" },
+      getToken
+    );
+
+    expect(String(vi.mocked(fetch).mock.calls[0][0])).toMatch(/\/_adm\/rpc$/);
+    expect(sentBody().method).toBe(
+      "subscriptionsManager.accounts.updateNameAndFlags"
+    );
+    expect(sentBody().params).toEqual({
+      tenantId: "tenant-01",
+      accountId: "a-01",
+      name: "service-01",
+    });
+  });
+
+  it("creates a role-associated account", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(reply({ id: "a-02" }));
+
+    await accountsCreateRoleAssociatedAccount(
+      {
+        tenantId: "tenant-01",
+        accountName: "service-02",
+        roleName: "reviewer",
+        roleDescription: "Reviews records",
+      },
+      getToken
+    );
+
+    expect(sentBody().method).toBe(
+      "subscriptionsManager.accounts.createRoleAssociatedAccount"
+    );
+    expect(sentBody().params).toEqual({
+      tenantId: "tenant-01",
+      accountName: "service-02",
+      roleName: "reviewer",
+      roleDescription: "Reviews records",
+    });
   });
 });
